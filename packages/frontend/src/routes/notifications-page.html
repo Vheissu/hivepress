@@ -1,0 +1,59 @@
+<div class="max-w-[680px] mx-auto py-12 px-8">
+  <header class="flex items-center justify-between mb-10">
+    <div>
+      <h1 class="font-serif text-4xl font-medium mb-2 text-on-surface">Notifications</h1>
+      <p class="text-on-surface-variant text-sm">${unreadCount} unread</p>
+    </div>
+    <button click.trigger="markAllRead()"
+            disabled.bind="notifications.length === 0"
+            class="px-4 py-2 text-sm font-medium text-primary hover:bg-primary/5 rounded-lg transition-colors">
+      Mark all as read
+    </button>
+  </header>
+
+  <div if.bind="isLoading">
+    <hp-skeleton type="text" count="4"></hp-skeleton>
+  </div>
+
+  <div if.bind="errorMessage" class="mb-8 rounded-lg border border-error/20 bg-error/5 px-4 py-3 text-sm text-error">
+    ${errorMessage}
+  </div>
+
+  <div if.bind="!isLoading && !isLoggedIn" class="text-center py-20">
+    <span class="material-symbols-outlined text-5xl text-on-surface-variant/30 mb-4">lock</span>
+    <h3 class="text-xl font-medium text-on-surface-variant/60 mb-2">Sign in required</h3>
+    <p class="text-sm text-on-surface-variant/40">Log in to load your account notifications.</p>
+  </div>
+
+  <div if.bind="!isLoading && isLoggedIn && notifications.length > 0" class="space-y-2">
+    <div repeat.for="notification of notifications"
+         click.trigger="openNotification(notification)"
+         class="flex items-start gap-4 p-4 rounded-lg transition-all cursor-pointer
+                ${notification.read ? 'hover:bg-surface-container-low' : 'bg-surface-container-lowest hover:bg-white'}">
+      <!-- Icon -->
+      <div class="w-10 h-10 rounded-full bg-surface-container-low flex items-center justify-center flex-shrink-0 ${getIconColor(notification.type)}">
+        <span class="material-symbols-outlined text-xl">${getIcon(notification.type)}</span>
+      </div>
+
+      <!-- Content -->
+      <div class="flex-1 min-w-0">
+        <p class="text-sm leading-relaxed">
+          <span class="font-medium text-on-surface">@${notification.actor}</span>
+          <span class="text-on-surface-variant"> ${notification.message}</span>
+        </p>
+        <span class="text-xs text-on-surface-variant/40 mt-1">${formatTime(notification.timestamp)}</span>
+      </div>
+
+      <!-- Unread indicator -->
+      <div if.bind="!notification.read"
+           class="w-2 h-2 rounded-full bg-primary flex-shrink-0 mt-2"></div>
+    </div>
+  </div>
+
+  <!-- Empty State -->
+  <div if.bind="!isLoading && isLoggedIn && notifications.length === 0" class="text-center py-20">
+    <span class="material-symbols-outlined text-5xl text-on-surface-variant/30 mb-4">notifications_off</span>
+    <h3 class="text-xl font-medium text-on-surface-variant/60 mb-2">All caught up</h3>
+    <p class="text-sm text-on-surface-variant/40">No new notifications.</p>
+  </div>
+</div>

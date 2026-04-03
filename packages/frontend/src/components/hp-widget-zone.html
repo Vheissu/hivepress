@@ -1,0 +1,5 @@
+<div class="widget-zone" data-zone.bind="zone">
+  <div repeat.for="widget of widgets" class="widget-instance mb-6">
+    <au-compose component.bind="widget.component" model.bind="widget.config"></au-compose>
+  </div>
+</div>

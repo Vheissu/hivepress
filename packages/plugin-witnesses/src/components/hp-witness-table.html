@@ -1,0 +1,139 @@
+<!-- Witness Ranking Table: The Modern Archivist -->
+<div class="max-w-5xl mx-auto px-8 py-8">
+
+  <!-- Header -->
+  <div class="flex items-center justify-between mb-8">
+    <div>
+      <h1 class="font-serif text-2xl tracking-tight text-on-surface">Witnesses</h1>
+      <p class="text-xs text-on-surface-variant/50 mt-1">
+        Block producers securing the Hive blockchain
+      </p>
+    </div>
+    <div class="flex items-center gap-4">
+      <span if.bind="authService.isLoggedIn"
+            class="text-xs font-mono text-on-surface-variant">
+        Votes: ${votesUsed}/30
+      </span>
+      <!-- Search -->
+      <div class="relative">
+        <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant/40 text-base">search</span>
+        <input type="text"
+               value.bind="searchQuery"
+               placeholder="Search witnesses..."
+               class="search-input w-56 py-2" />
+      </div>
+    </div>
+  </div>
+
+  <!-- Loading State -->
+  <div if.bind="isLoading" class="space-y-3">
+    <div class="skeleton h-12 rounded-md" repeat.for="i of 10"></div>
+  </div>
+
+  <!-- Error State -->
+  <div if.bind="error && !isLoading" class="empty-state">
+    <span class="material-symbols-outlined">error</span>
+    <p class="empty-state-title">Unable to load witnesses</p>
+    <p class="empty-state-description">${error}</p>
+  </div>
+
+  <!-- Witness Table -->
+  <div if.bind="!isLoading && !error">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th class="w-12"></th>
+          <th class="w-12">Rank</th>
+          <th>Witness</th>
+          <th>Votes</th>
+          <th>Last Block</th>
+          <th>Price Feed</th>
+          <th>Version</th>
+          <th class="w-16">Missed</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr repeat.for="witness of filteredWitnesses"
+            class="${witness.isDisabled ? 'opacity-40' : ''}">
+          <!-- Vote Button -->
+          <td>
+            <button click.trigger="toggleVote(witness)"
+                    disabled.bind="witness.isVoting || (!witness.isVoted && votesUsed >= 30)"
+                    class="w-8 h-8 rounded-md flex items-center justify-center transition-all
+                           ${witness.isVoted
+                             ? 'bg-primary/10 text-primary'
+                             : 'text-on-surface-variant/30 hover:bg-surface-container-high hover:text-primary'}
+                           ${witness.isVoting ? 'animate-pulse' : ''}">
+              <span class="material-symbols-outlined text-base">
+                ${witness.isVoted ? 'check_circle' : 'radio_button_unchecked'}
+              </span>
+            </button>
+          </td>
+
+          <!-- Rank -->
+          <td>
+            <span class="witness-rank">${witness.rank}</span>
+          </td>
+
+          <!-- Witness Name -->
+          <td>
+            <div class="flex items-center gap-2">
+              <img src="https://images.hive.blog/u/${witness.owner}/avatar/small"
+                   alt=""
+                   class="w-7 h-7 rounded-full object-cover" />
+              <div>
+                <span class="text-sm font-medium text-primary">@${witness.owner}</span>
+                <div if.bind="witness.isDisabled"
+                     class="flex items-center gap-1 mt-0.5">
+                  <span class="status-dot status-dot-inactive"></span>
+                  <span class="text-[10px] text-on-surface-variant/40">disabled</span>
+                </div>
+              </div>
+            </div>
+          </td>
+
+          <!-- Votes -->
+          <td>
+            <span class="font-mono text-sm text-on-surface">${witness.votesFormatted}</span>
+            <span class="text-[10px] text-on-surface-variant/40 ml-1">MVESTS</span>
+          </td>
+
+          <!-- Last Block -->
+          <td>
+            <span class="font-mono text-sm text-on-surface-variant">${witness.lastBlock}</span>
+          </td>
+
+          <!-- Price Feed -->
+          <td>
+            <span class="font-mono text-sm text-tertiary">${witness.priceFeed}</span>
+            <span if.bind="witness.last_hbd_exchange_update"
+                  class="block text-[10px] text-on-surface-variant/40 mt-0.5">
+              ${formatTimeAgo(witness.last_hbd_exchange_update)}
+            </span>
+          </td>
+
+          <!-- Version -->
+          <td>
+            <span class="text-xs font-mono text-on-surface-variant px-2 py-0.5 bg-surface-container-low rounded">
+              ${witness.running_version}
+            </span>
+          </td>
+
+          <!-- Missed Blocks -->
+          <td>
+            <span class="font-mono text-sm ${witness.total_missed > 0 ? 'text-warning' : 'text-on-surface-variant/40'}">
+              ${witness.total_missed}
+            </span>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+
+    <!-- Empty filtered results -->
+    <div if.bind="filteredWitnesses.length === 0 && searchQuery" class="empty-state py-12">
+      <span class="material-symbols-outlined">search_off</span>
+      <p class="empty-state-title">No witnesses found</p>
+      <p class="empty-state-description">No witnesses matching "${searchQuery}"</p>
+    </div>
+  </div>
+</div>

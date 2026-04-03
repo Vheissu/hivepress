@@ -1,0 +1,240 @@
+<!-- Wallet Overview: The Modern Archivist -->
+<div class="max-w-5xl mx-auto px-8 py-8">
+
+  <!-- ─── Loading State ───────────────────────────────────────────────────── -->
+  <div if.bind="isLoading" class="space-y-6">
+    <div class="skeleton h-8 w-48"></div>
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div class="skeleton h-32 rounded-lg" repeat.for="i of 4"></div>
+    </div>
+  </div>
+
+  <!-- ─── Error State ─────────────────────────────────────────────────────── -->
+  <div if.bind="error && !isLoading" class="empty-state">
+    <span class="material-symbols-outlined">error</span>
+    <p class="empty-state-title">Unable to load wallet</p>
+    <p class="empty-state-description">${error}</p>
+  </div>
+
+  <!-- ─── Wallet Content ──────────────────────────────────────────────────── -->
+  <div if.bind="walletData && !isLoading" class="space-y-8">
+
+    <!-- Header -->
+    <div class="flex items-center justify-between">
+      <div>
+        <h1 class="font-serif text-2xl tracking-tight text-on-surface">
+          ${isOwnWallet ? 'Your Wallet' : '@' + resolvedUsername + "'s Wallet"}
+        </h1>
+        <p class="text-xs text-on-surface-variant/50 mt-1 font-mono">
+          Voting Power: ${walletData.votingPower.toFixed(1)}%
+        </p>
+      </div>
+      <div if.bind="isOwnWallet" class="flex items-center gap-3">
+        <button click.trigger="openTransferModal()"
+                class="flex items-center gap-1.5 px-4 py-2 text-xs font-medium rounded-md bg-surface-container-low text-on-surface hover:bg-surface-container-high transition-colors">
+          <span class="material-symbols-outlined text-base">send</span>
+          Transfer
+        </button>
+        <button click.trigger="openPowerUpModal()"
+                class="flex items-center gap-1.5 px-4 py-2 text-xs font-medium rounded-md bg-surface-container-low text-on-surface hover:bg-surface-container-high transition-colors">
+          <span class="material-symbols-outlined text-base">bolt</span>
+          Power Up
+        </button>
+        <button click.trigger="openDelegationModal()"
+                class="flex items-center gap-1.5 px-4 py-2 text-xs font-medium rounded-md bg-surface-container-low text-on-surface hover:bg-surface-container-high transition-colors">
+          <span class="material-symbols-outlined text-base">handshake</span>
+          Delegate
+        </button>
+      </div>
+    </div>
+
+    <!-- ─── Unclaimed Rewards Banner ──────────────────────────────────────── -->
+    <div if.bind="walletData.hasUnclaimedRewards && isOwnWallet" class="rewards-banner">
+      <div class="flex items-center gap-3">
+        <span class="material-symbols-outlined text-xl">redeem</span>
+        <div>
+          <p class="text-sm font-medium">Unclaimed Rewards</p>
+          <p class="text-xs opacity-80 font-mono">
+            ${walletData.rewardHive.formatted}
+            &middot; ${walletData.rewardHBD.formatted}
+            &middot; ${walletData.rewardVests.formatted}
+          </p>
+        </div>
+      </div>
+      <button click.trigger="claimRewards()"
+              class="px-4 py-1.5 text-xs font-medium rounded-md bg-white/20 hover:bg-white/30 transition-colors">
+        Claim All
+      </button>
+    </div>
+
+    <!-- ─── Estimated Account Value ───────────────────────────────────────── -->
+    <div class="estimated-value">
+      <p class="balance-label">Estimated Account Value</p>
+      <p class="balance-amount mt-1">${formatUsd(walletData.estimatedAccountValue)}</p>
+      <p class="balance-sublabel mt-1">
+        HIVE/USD: ${formatUsd(walletData.hiveUsdPrice)}
+      </p>
+    </div>
+
+    <!-- ─── Balance Cards ─────────────────────────────────────────────────── -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+      <!-- HIVE Balance -->
+      <div class="balance-card">
+        <p class="balance-label">HIVE</p>
+        <p class="balance-amount mt-2">${walletData.hiveBalance.amount.toFixed(3)}</p>
+        <p class="balance-sublabel mt-1">${formatUsd(walletData.hiveBalance.amount * walletData.hiveUsdPrice)}</p>
+      </div>
+
+      <!-- HBD Balance -->
+      <div class="balance-card">
+        <p class="balance-label">Hive Backed Dollars</p>
+        <p class="balance-amount mt-2">${walletData.hbdBalance.amount.toFixed(3)}</p>
+        <p class="balance-sublabel mt-1">${formatUsd(walletData.hbdBalance.amount)}</p>
+      </div>
+
+      <!-- HIVE Power -->
+      <div class="balance-card">
+        <p class="balance-label">Hive Power</p>
+        <p class="balance-amount mt-2">${walletData.hivePower.amount.toFixed(3)}</p>
+        <p class="balance-sublabel mt-1">${formatUsd(walletData.hivePower.amount * walletData.hiveUsdPrice)}</p>
+        <div class="flex items-center gap-3 mt-3 text-[10px] font-mono text-on-surface-variant/50">
+          <span if.bind="walletData.delegatedHivePower > 0">
+            -${walletData.delegatedHivePower.toFixed(3)} delegated
+          </span>
+          <span if.bind="walletData.receivedHivePower > 0">
+            +${walletData.receivedHivePower.toFixed(3)} received
+          </span>
+        </div>
+      </div>
+
+      <!-- Savings -->
+      <div class="balance-card">
+        <p class="balance-label">Savings</p>
+        <p class="balance-amount mt-2">${walletData.savingsHive.amount.toFixed(3)}</p>
+        <p class="balance-sublabel mt-1">
+          + ${walletData.savingsHBD.amount.toFixed(3)} HBD
+        </p>
+      </div>
+    </div>
+
+    <!-- ─── Tab Navigation ────────────────────────────────────────────────── -->
+    <div class="flex items-center gap-8 pt-4">
+      <button click.trigger="setActiveTab('balances')"
+              class="feed-tab ${activeTab === 'balances' ? 'active' : ''}">
+        Overview
+      </button>
+      <button click.trigger="setActiveTab('delegations')"
+              class="feed-tab ${activeTab === 'delegations' ? 'active' : ''}">
+        Delegations
+      </button>
+      <button click.trigger="setActiveTab('history')"
+              class="feed-tab ${activeTab === 'history' ? 'active' : ''}">
+        Permanent Ledger
+      </button>
+    </div>
+
+    <!-- ─── Delegations Tab ───────────────────────────────────────────────── -->
+    <div if.bind="activeTab === 'delegations'" class="space-y-4">
+      <div if.bind="delegations.length === 0" class="empty-state">
+        <span class="material-symbols-outlined">handshake</span>
+        <p class="empty-state-title">No Delegations</p>
+        <p class="empty-state-description">No active HP delegations for this account.</p>
+      </div>
+
+      <table if.bind="delegations.length > 0" class="data-table">
+        <thead>
+          <tr>
+            <th>Delegatee</th>
+            <th>Amount</th>
+            <th>Date</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr repeat.for="d of delegations">
+            <td>
+              <span class="text-sm font-medium text-primary">@${d.delegatee}</span>
+            </td>
+            <td>
+              <span class="font-mono text-sm">${delegationHiveAmount(d.vesting_shares)}</span>
+            </td>
+            <td>
+              <span class="text-sm text-on-surface-variant">${formatDate(d.min_delegation_time)}</span>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- ─── Transaction History Tab ───────────────────────────────────────── -->
+    <div if.bind="activeTab === 'history'" class="space-y-2">
+      <div if.bind="transactions.length === 0" class="empty-state">
+        <span class="material-symbols-outlined">receipt_long</span>
+        <p class="empty-state-title">No Transactions</p>
+        <p class="empty-state-description">No transaction history found.</p>
+      </div>
+
+      <div repeat.for="tx of transactions"
+           class="flex items-center gap-4 px-4 py-3 rounded-lg hover:bg-surface-container-low transition-colors">
+        <div class="w-9 h-9 rounded-lg bg-surface-container-low flex items-center justify-center flex-shrink-0">
+          <span class="material-symbols-outlined text-on-surface-variant text-lg">${getOperationIcon(tx.op[0])}</span>
+        </div>
+        <div class="flex-1 min-w-0">
+          <p class="text-sm font-medium text-on-surface">${getOperationLabel(tx.op)}</p>
+          <p class="text-[10px] text-on-surface-variant/50 font-mono mt-0.5">
+            Block ${tx.block} &middot; ${formatDateTime(tx.timestamp)}
+          </p>
+        </div>
+        <div class="text-right">
+          <p class="text-xs font-mono text-on-surface-variant">${tx.trx_id.substring(0, 8)}...</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ─── Balances Overview Tab (default) ───────────────────────────────── -->
+    <div if.bind="activeTab === 'balances'" class="space-y-6">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <!-- Effective HP -->
+        <div class="balance-card">
+          <p class="balance-label">Effective Hive Power</p>
+          <p class="balance-amount mt-2 text-xl">${walletData.effectiveHivePower.toFixed(3)}</p>
+          <p class="balance-sublabel mt-1">HP</p>
+        </div>
+
+        <!-- Voting Power -->
+        <div class="balance-card">
+          <p class="balance-label">Voting Power</p>
+          <p class="balance-amount mt-2 text-xl">${walletData.votingPower.toFixed(1)}%</p>
+          <div class="mt-3 w-full h-1.5 bg-surface-container-high rounded-full overflow-hidden">
+            <div class="h-full bg-primary rounded-full transition-all" style="width: ${walletData.votingPower}%"></div>
+          </div>
+        </div>
+
+        <!-- Post Count -->
+        <div class="balance-card">
+          <p class="balance-label">Total Posts</p>
+          <p class="balance-amount mt-2 text-xl">${walletData.account.post_count.toLocaleString()}</p>
+          <p class="balance-sublabel mt-1">posts & comments</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ─── Transfer Modal ──────────────────────────────────────────────────── -->
+  <hp-transfer-modal if.bind="showTransferModal"
+                     username.bind="resolvedUsername"
+                     close.trigger="closeTransferModal()">
+  </hp-transfer-modal>
+
+  <!-- ─── Power Modal ─────────────────────────────────────────────────────── -->
+  <hp-power-modal if.bind="showPowerModal"
+                  username.bind="resolvedUsername"
+                  action.bind="powerAction"
+                  close.trigger="closePowerModal()">
+  </hp-power-modal>
+
+  <!-- ─── Delegation Modal ────────────────────────────────────────────────── -->
+  <hp-delegation-modal if.bind="showDelegationModal"
+                       username.bind="resolvedUsername"
+                       close.trigger="closeDelegationModal()">
+  </hp-delegation-modal>
+</div>

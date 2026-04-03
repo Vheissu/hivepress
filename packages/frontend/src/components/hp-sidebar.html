@@ -1,0 +1,24 @@
+<aside class="w-[240px] bg-surface-container-low flex flex-col py-8 px-6 space-y-8">
+  <div class="flex items-center gap-3 cursor-pointer" click.trigger="navigateTo('/')">
+    <div class="w-8 h-8 bg-primary rounded-lg flex items-center justify-center">
+      <span class="material-symbols-outlined text-on-primary text-lg">hub</span>
+    </div>
+    <span class="text-2xl font-medium tracking-tight text-on-surface">HivePress</span>
+  </div>
+
+  <nav class="flex-1 space-y-1">
+    <a repeat.for="item of navItems"
+       click.trigger="navigateTo(item.path)"
+       class="flex items-center gap-3 h-10 px-3 rounded-lg transition-colors cursor-pointer
+              ${activeItem === item.id ? 'text-primary font-medium bg-surface' : 'text-on-surface/60 hover:bg-surface'}">
+      <span class="material-symbols-outlined">${item.icon}</span>
+      <span class="font-sans font-medium text-sm">${item.label}</span>
+    </a>
+  </nav>
+
+  <button click.trigger="navigateTo('/editor')"
+          class="w-full btn-primary py-3 px-4 rounded-lg font-medium text-sm flex items-center justify-center gap-2 active:scale-[0.98] transition-all">
+    <span class="material-symbols-outlined text-sm">add</span>
+    Create Post
+  </button>
+</aside>

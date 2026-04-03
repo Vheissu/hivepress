@@ -1,0 +1,12 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "baseUrl": ".",
+    "paths": {
+      "@hivepress/core": ["../core/src"],
+      "@hivepress/core/*": ["../core/src/*"]
+    }
+  },
+  "include": ["src"],
+  "files": ["src/resource.d.ts"]
+}

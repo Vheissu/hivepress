@@ -1,0 +1,94 @@
+<!-- Notification List: The Modern Archivist -->
+<div class="max-w-3xl mx-auto px-8 py-8">
+
+  <!-- Not Logged In -->
+  <div if.bind="!authService.isLoggedIn" class="empty-state">
+    <span class="material-symbols-outlined">lock</span>
+    <p class="empty-state-title">Sign in to view notifications</p>
+    <p class="empty-state-description">You need to be logged in to see your notifications.</p>
+  </div>
+
+  <div if.bind="authService.isLoggedIn">
+    <!-- Header -->
+    <div class="flex items-center justify-between mb-6">
+      <div>
+        <h1 class="font-serif text-2xl tracking-tight text-on-surface">Notifications</h1>
+        <p if.bind="unreadCount > 0" class="text-xs text-on-surface-variant/50 mt-1">
+          ${unreadCount} unread
+        </p>
+      </div>
+      <button if.bind="unreadCount > 0"
+              click.trigger="markAllRead()"
+              class="text-xs font-medium text-primary hover:text-primary-container transition-colors">
+        Mark all as read
+      </button>
+    </div>
+
+    <!-- Filter Tabs -->
+    <div class="flex items-center gap-4 mb-6 overflow-x-auto no-scrollbar">
+      <button repeat.for="filter of filters"
+              click.trigger="setFilter(filter.id)"
+              class="feed-tab whitespace-nowrap ${activeFilter === filter.id ? 'active' : ''}">
+        ${filter.label}
+      </button>
+    </div>
+
+    <!-- Loading -->
+    <div if.bind="isLoading" class="space-y-2">
+      <div class="skeleton h-16 rounded-md" repeat.for="i of 5"></div>
+    </div>
+
+    <!-- Error -->
+    <div if.bind="error && !isLoading" class="empty-state">
+      <span class="material-symbols-outlined">error</span>
+      <p class="empty-state-title">Unable to load notifications</p>
+      <p class="empty-state-description">${error}</p>
+    </div>
+
+    <!-- Empty State -->
+    <div if.bind="!isLoading && !error && filteredNotifications.length === 0" class="empty-state">
+      <span class="material-symbols-outlined">notifications_none</span>
+      <p class="empty-state-title">No notifications</p>
+      <p class="empty-state-description">
+        ${activeFilter === 'all'
+          ? 'You have no notifications yet. Engage with the community!'
+          : 'No notifications of this type.'}
+      </p>
+    </div>
+
+    <!-- Notification Items -->
+    <div if.bind="!isLoading && !error" class="space-y-1">
+      <div repeat.for="notification of filteredNotifications"
+           class="notification-item ${notification.read ? '' : 'unread'}"
+           click.trigger="navigateToPost(notification)">
+        <!-- Icon -->
+        <div class="w-9 h-9 rounded-lg flex items-center justify-center flex-shrink-0
+                    ${notification.read ? 'bg-surface-container-low' : 'bg-primary/10'}">
+          <span class="material-symbols-outlined text-lg
+                       ${notification.read ? 'text-on-surface-variant/40' : 'text-primary'}">
+            ${getNotificationIcon(notification.type)}
+          </span>
+        </div>
+
+        <!-- Content -->
+        <div class="flex-1 min-w-0">
+          <p class="text-sm ${notification.read ? 'text-on-surface-variant' : 'text-on-surface font-medium'}">
+            ${getNotificationMessage(notification)}
+          </p>
+          <p class="text-[10px] text-on-surface-variant/40 mt-0.5">
+            ${formatTimeAgo(notification.created_at)}
+          </p>
+        </div>
+
+        <!-- Avatar -->
+        <img src="https://images.hive.blog/u/${notification.actor}/avatar/small"
+             alt=""
+             class="user-avatar user-avatar-sm flex-shrink-0" />
+
+        <!-- Unread Dot -->
+        <div if.bind="!notification.read"
+             class="w-2 h-2 rounded-full bg-primary flex-shrink-0"></div>
+      </div>
+    </div>
+  </div>
+</div>

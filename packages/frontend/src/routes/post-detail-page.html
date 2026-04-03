@@ -1,0 +1,132 @@
+<div class="max-w-[1100px] mx-auto px-8 py-12 flex relative">
+  <!-- Loading -->
+  <div if.bind="isLoading" class="max-w-[680px] w-full mx-auto">
+    <hp-skeleton type="text" count="1"></hp-skeleton>
+    <hp-skeleton type="block" count="1"></hp-skeleton>
+    <hp-skeleton type="text" count="3"></hp-skeleton>
+  </div>
+
+  <!-- Post Content -->
+  <article if.bind="!isLoading && post" class="max-w-[680px] w-full mx-auto">
+    <!-- Post Header -->
+    <header class="mb-10">
+      <div class="flex items-center space-x-2 mb-4">
+        <span if.bind="communityTag"
+              class="bg-surface-container text-primary font-medium text-[10px] uppercase tracking-wider px-2 py-0.5 rounded">${communityTag}</span>
+        <span class="text-on-surface-variant text-[10px]">&bull; ${timeAgo}</span>
+      </div>
+
+      <h1 class="text-[32px] leading-tight font-medium text-on-surface mb-8 font-sans">${post.title}</h1>
+
+      <div class="flex items-center justify-between mb-8">
+        <div class="flex items-center space-x-4">
+          <img src.bind="authorAvatar"
+               alt="${post.author}"
+               class="w-10 h-10 rounded-full object-cover" />
+          <div>
+            <div class="flex items-center space-x-2">
+              <span class="font-medium text-on-surface text-sm">${post.author}</span>
+              <span class="text-on-surface-variant text-xs font-normal">@${post.author}</span>
+              <span class="bg-tertiary-fixed text-on-surface-variant text-[10px] px-1.5 rounded-sm font-medium">${reputation}</span>
+            </div>
+            <div class="text-[11px] text-on-surface-variant mt-0.5">
+              Published ${timeAgo} &bull; ${readingTime}
+            </div>
+          </div>
+        </div>
+        <button class="px-5 py-1.5 border-2 border-primary text-primary hover:bg-primary hover:text-on-primary transition-all rounded-lg text-sm font-medium">
+          Follow
+        </button>
+      </div>
+
+      <div class="h-[1px] bg-outline-variant/30 w-full"></div>
+    </header>
+
+    <!-- Post Body -->
+    <div class="font-serif text-[18px] leading-[1.7] text-on-surface-variant space-y-8 mb-16"
+         innerhtml.bind="renderedBody"></div>
+
+    <!-- Floating Action Bar -->
+    <div class="fixed bottom-8 left-1/2 -translate-x-1/2 md:left-[calc(50%+120px)] w-[90%] max-w-[600px] z-50">
+      <div class="bg-surface-container-lowest/90 backdrop-blur-xl ghost-border rounded-full h-14 flex items-center justify-between px-2 ambient-shadow">
+        <div class="flex items-center">
+          <button class="w-10 h-10 btn-primary rounded-full flex items-center justify-center ml-1">
+            <span class="material-symbols-outlined text-xl" style="font-variation-settings: 'FILL' 1;">expand_less</span>
+          </button>
+          <span class="mx-3 font-mono text-tertiary font-medium">${payout}</span>
+          <button class="w-10 h-10 text-on-surface-variant/40 hover:bg-surface-container rounded-full flex items-center justify-center transition-all">
+            <span class="material-symbols-outlined text-xl">expand_more</span>
+          </button>
+        </div>
+        <div class="flex items-center space-x-1 pr-1">
+          <button class="flex items-center space-x-1.5 px-4 h-10 hover:bg-surface-container rounded-full text-on-surface-variant transition-all">
+            <span class="material-symbols-outlined text-xl">repeat</span>
+            <span class="text-xs font-medium">${post.reblogged_by?.length || 0}</span>
+          </button>
+          <button class="w-10 h-10 hover:bg-surface-container rounded-full flex items-center justify-center text-on-surface-variant transition-all">
+            <span class="material-symbols-outlined text-xl">ios_share</span>
+          </button>
+          <button class="w-10 h-10 hover:bg-surface-container rounded-full flex items-center justify-center text-on-surface-variant transition-all">
+            <span class="material-symbols-outlined text-xl">bookmark</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Comments Section -->
+    <section class="mt-20 pt-12 pb-24">
+      <div class="flex items-center justify-between mb-10">
+        <h3 class="text-xl font-medium">Comments (${replies.length})</h3>
+        <div class="flex items-center space-x-2 text-xs font-medium text-on-surface-variant cursor-pointer hover:text-primary transition-all">
+          <span>Sort by: Trending</span>
+          <span class="material-symbols-outlined text-sm">keyboard_arrow_down</span>
+        </div>
+      </div>
+
+      <!-- Comment Composer -->
+      <div class="bg-surface-container-lowest ghost-border rounded-xl p-4 mb-12">
+        <textarea value.bind="commentBody"
+                  placeholder="Write a thoughtful reply..."
+                  class="w-full bg-transparent border-none focus:ring-0 text-sm resize-none min-h-[80px] outline-none"
+                  rows="3"></textarea>
+        <div class="flex items-center justify-between mt-4 pt-3 border-t border-outline-variant/10">
+          <div class="flex space-x-3 text-on-surface-variant/60">
+            <span class="material-symbols-outlined text-lg cursor-pointer hover:text-primary">format_bold</span>
+            <span class="material-symbols-outlined text-lg cursor-pointer hover:text-primary">format_italic</span>
+            <span class="material-symbols-outlined text-lg cursor-pointer hover:text-primary">link</span>
+            <span class="material-symbols-outlined text-lg cursor-pointer hover:text-primary">image</span>
+          </div>
+          <button click.trigger="submitComment()"
+                  class="px-6 py-2 btn-primary text-xs font-medium rounded-lg">
+            Post Reply
+          </button>
+        </div>
+      </div>
+
+      <!-- Comments List -->
+      <div class="space-y-12">
+        <hp-comment repeat.for="reply of replies"
+                    comment.bind="reply"
+                    depth.bind="0"></hp-comment>
+      </div>
+    </section>
+  </article>
+
+  <!-- Table of Contents Sidebar -->
+  <aside if.bind="!isLoading && post" class="hidden xl:block w-56 sticky top-28 h-fit ml-auto">
+    <h4 class="text-[10px] font-medium uppercase tracking-widest text-on-surface-variant/40 mb-6">On this page</h4>
+    <nav class="space-y-4 border-l border-outline-variant/20 pl-4">
+      <a repeat.for="heading of tableOfContents"
+         class="block text-sm text-on-surface-variant/60 hover:text-primary transition-colors cursor-pointer">${heading.text}</a>
+    </nav>
+    <div class="mt-12 p-5 bg-surface-container-low rounded-xl">
+      <p class="text-[11px] font-medium text-on-surface-variant/80 leading-relaxed">
+        Archived permanently on the Hive Blockchain.
+      </p>
+      <a class="inline-flex items-center mt-3 text-[10px] font-medium text-primary uppercase tracking-tighter cursor-pointer">
+        View Blockchain Data
+        <span class="material-symbols-outlined text-xs ml-1">open_in_new</span>
+      </a>
+    </div>
+  </aside>
+</div>

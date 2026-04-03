@@ -1,0 +1,21 @@
+{
+  "name": "@hivepress/plugin-communities",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "scripts": {
+    "build": "tsc",
+    "clean": "rm -rf dist"
+  },
+  "dependencies": {
+    "@hivepress/core": "workspace:*",
+    "aurelia": "latest",
+    "@aurelia/router": "latest",
+    "tslib": "^2.8.1"
+  },
+  "devDependencies": {
+    "typescript": "^5.7.0"
+  }
+}

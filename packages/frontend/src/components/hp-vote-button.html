@@ -1,0 +1,10 @@
+<div class="flex items-center gap-1.5 group/vote">
+  <button click.trigger="vote()"
+          class="transition-all hover:text-primary ${activeClass} ${isAnimating ? 'scale-125' : 'scale-100'}">
+    <span class="material-symbols-outlined text-lg"
+          css="font-variation-settings: ${voted ? \"'FILL' 1\" : \"'FILL' 0\"}">${iconName}</span>
+  </button>
+  <span if.bind="payout && direction === 'up'"
+        class="text-xs font-mono font-medium text-tertiary">${payout}</span>
+  <span class="text-xs text-on-surface-variant">${votes}</span>
+</div>

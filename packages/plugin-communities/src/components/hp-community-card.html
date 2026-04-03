@@ -1,0 +1,51 @@
+<!-- Community Card -->
+<div class="post-card p-5 cursor-pointer" click.trigger="navigateToCommunity()">
+  <div class="flex items-start gap-4">
+    <!-- Avatar -->
+    <div class="flex-shrink-0">
+      <img if.bind="community.avatar_url"
+           src.bind="community.avatar_url"
+           alt="${community.title}"
+           class="w-12 h-12 rounded-xl object-cover" />
+      <div if.bind="!community.avatar_url"
+           class="w-12 h-12 rounded-xl bg-primary-fixed flex items-center justify-center">
+        <span class="text-sm font-medium text-primary">${communityInitials}</span>
+      </div>
+    </div>
+
+    <!-- Info -->
+    <div class="flex-1 min-w-0">
+      <div class="flex items-center gap-2">
+        <h3 class="text-sm font-medium text-on-surface truncate">${community.title}</h3>
+        <span if.bind="community.is_nsfw"
+              class="px-1.5 py-0.5 text-[9px] font-medium uppercase tracking-wider bg-secondary/10 text-secondary rounded">
+          NSFW
+        </span>
+      </div>
+      <p class="text-xs text-on-surface-variant/50 font-mono mt-0.5">${community.name}</p>
+      <p if.bind="community.about"
+         class="text-xs text-on-surface-variant mt-2 line-clamp-2 leading-relaxed">
+        ${community.about}
+      </p>
+
+      <!-- Stats Row -->
+      <div class="flex items-center gap-5 mt-3">
+        <div class="flex items-center gap-1.5">
+          <span class="material-symbols-outlined text-on-surface-variant/40 text-sm">people</span>
+          <span class="text-[11px] font-medium text-on-surface-variant">${subscriberCount}</span>
+          <span class="text-[10px] text-on-surface-variant/40">subscribers</span>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <span class="material-symbols-outlined text-on-surface-variant/40 text-sm">edit</span>
+          <span class="text-[11px] font-medium text-on-surface-variant">${authorCount}</span>
+          <span class="text-[10px] text-on-surface-variant/40">authors</span>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <span class="material-symbols-outlined text-on-surface-variant/40 text-sm">payments</span>
+          <span class="text-[11px] font-medium font-mono text-tertiary">${pendingPayout}</span>
+          <span class="text-[10px] text-on-surface-variant/40">pending</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

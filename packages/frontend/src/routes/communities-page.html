@@ -1,0 +1,48 @@
+<div class="max-w-3xl mx-auto py-8 px-8">
+  <header class="mb-10">
+    <h1 class="font-serif text-4xl font-medium mb-3 text-on-surface">Communities</h1>
+    <p class="text-on-surface-variant leading-relaxed">Discover curated communities across the Hive blockchain.</p>
+  </header>
+
+  <!-- Search -->
+  <div class="mb-10">
+    <div class="relative">
+      <span class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-on-surface-variant/40">search</span>
+      <input type="text"
+             value.bind="searchQuery"
+             placeholder="Search communities..."
+             class="w-full pl-12 pr-4 py-3 bg-surface-container-lowest border border-outline-variant/20 rounded-lg text-sm focus:ring-2 focus:ring-primary-container outline-none transition-all" />
+    </div>
+  </div>
+
+  <!-- Loading -->
+  <div if.bind="isLoading">
+    <hp-skeleton type="block" count="6"></hp-skeleton>
+  </div>
+
+  <!-- Community Grid -->
+  <div if.bind="!isLoading" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+    <div repeat.for="community of filteredCommunities"
+         click.trigger="navigateToCommunity(community.name)"
+         class="bg-surface-container-lowest p-6 rounded-lg hover:bg-white hover:ambient-shadow cursor-pointer transition-all group">
+      <div class="flex items-start gap-4">
+        <div class="w-12 h-12 rounded-lg bg-primary-container/10 flex items-center justify-center flex-shrink-0">
+          <span class="material-symbols-outlined text-primary">groups</span>
+        </div>
+        <div class="flex-1 min-w-0">
+          <h3 class="font-medium text-on-surface group-hover:text-primary transition-colors truncate">${community.title || community.name}</h3>
+          <p class="text-xs text-on-surface-variant mt-1">${formatSubscribers(community.subscribers || 0)} members</p>
+          <p if.bind="community.about"
+             class="text-sm text-on-surface-variant/60 mt-2 line-clamp-2">${community.about}</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Empty State -->
+  <div if.bind="!isLoading && filteredCommunities.length === 0" class="text-center py-20">
+    <span class="material-symbols-outlined text-5xl text-on-surface-variant/30 mb-4">groups</span>
+    <h3 class="text-xl font-medium text-on-surface-variant/60 mb-2">No communities found</h3>
+    <p class="text-sm text-on-surface-variant/40">Try adjusting your search query.</p>
+  </div>
+</div>

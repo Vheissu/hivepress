@@ -1,0 +1,185 @@
+<div class="flex min-h-screen -ml-[240px]">
+  <!-- Settings Sidebar -->
+  <aside class="fixed left-0 top-0 h-full flex flex-col py-8 px-4 w-60 bg-surface-container-low z-50">
+    <div class="mb-10 px-4">
+      <h1 class="text-xl font-medium text-on-surface tracking-tight">HivePress</h1>
+      <p class="text-[0.65rem] font-medium uppercase tracking-widest text-on-surface-variant mt-1">Settings</p>
+    </div>
+    <nav class="flex-1 space-y-1">
+      <a repeat.for="section of sections"
+         click.trigger="switchSection(section.id)"
+         class="flex items-center gap-3 px-4 py-3 font-sans font-medium text-[0.75rem] uppercase tracking-wider transition-colors cursor-pointer rounded-lg
+                ${activeSection === section.id ? 'text-primary bg-surface' : 'text-on-surface-variant hover:bg-surface'}">
+        <span class="material-symbols-outlined"
+              style="font-variation-settings: ${activeSection === section.id ? \"'FILL' 1\" : \"'FILL' 0\"};">${section.icon}</span>
+        <span>${section.label}</span>
+      </a>
+    </nav>
+    <div class="mt-auto px-4">
+      <button class="w-full py-3 btn-primary rounded-lg text-sm font-medium flex items-center justify-center gap-2">
+        <span class="material-symbols-outlined text-sm">add</span>
+        New Record
+      </button>
+    </div>
+  </aside>
+
+  <!-- Top Bar -->
+  <div class="ml-60 flex-1">
+    <header class="sticky top-0 flex justify-between items-center px-8 h-16 w-full glass z-40">
+      <h2 class="text-lg font-medium text-on-surface">Archivist Settings</h2>
+      <div class="flex items-center gap-6">
+        <div class="relative group">
+          <span class="absolute left-3 top-1/2 -translate-y-1/2 material-symbols-outlined text-on-surface-variant/40 text-lg">search</span>
+          <input type="text"
+                 placeholder="Search settings..."
+                 class="pl-10 pr-4 py-1.5 bg-surface-container-low border-none rounded-full text-xs focus:ring-2 focus:ring-primary-container/20 w-64 transition-all outline-none" />
+        </div>
+      </div>
+    </header>
+
+    <!-- Profile Settings Content -->
+    <main if.bind="activeSection === 'profile'" class="p-12 max-w-5xl mx-auto">
+      <header class="mb-12">
+        <h3 class="font-serif text-4xl text-on-surface mb-2">Profile Identity</h3>
+        <p class="font-sans text-on-surface-variant max-w-xl leading-relaxed">Customize how you appear across the ledger. Your personal narrative and visual markers are stored as permanent metadata.</p>
+      </header>
+
+      <section class="space-y-12">
+        <!-- Imagery Section -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-8 items-start">
+          <div>
+            <h4 class="font-medium text-sm uppercase tracking-widest text-on-surface-variant mb-1">Visual Anchors</h4>
+            <p class="text-xs text-on-surface-variant">Your cover and avatar define your digital footprint.</p>
+          </div>
+          <div class="md:col-span-2 space-y-6">
+            <!-- Cover Image -->
+            <div class="relative group h-48 rounded-xl bg-surface-container-low overflow-hidden ghost-border">
+              <div class="w-full h-full flex items-center justify-center">
+                <span class="material-symbols-outlined text-4xl text-on-surface-variant/20">landscape</span>
+              </div>
+              <button class="absolute bottom-4 right-4 bg-surface-container-lowest/90 backdrop-blur px-4 py-2 rounded-lg text-xs font-medium flex items-center gap-2 hover:bg-white transition-colors ambient-shadow">
+                <span class="material-symbols-outlined text-sm">edit</span>
+                Change Cover
+              </button>
+            </div>
+            <!-- Avatar -->
+            <div class="flex items-center gap-6">
+              <div class="relative h-24 w-24 rounded-2xl bg-surface-container-lowest p-1 ambient-shadow">
+                <div class="w-full h-full rounded-xl overflow-hidden bg-surface-container-high flex items-center justify-center">
+                  <span class="material-symbols-outlined text-3xl text-on-surface-variant/30">person</span>
+                </div>
+                <button class="absolute -bottom-2 -right-2 h-8 w-8 bg-primary text-on-primary rounded-full flex items-center justify-center ambient-shadow hover:scale-105 transition-transform">
+                  <span class="material-symbols-outlined text-sm">photo_camera</span>
+                </button>
+              </div>
+              <div class="pt-2">
+                <p class="font-medium text-on-surface">Digital Avatar</p>
+                <p class="text-xs text-on-surface-variant">Recommended size: 400x400px. PNG or JPG.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Basic Info Fields -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-8 items-start border-t border-outline-variant/10 pt-12">
+          <div>
+            <h4 class="font-medium text-sm uppercase tracking-widest text-on-surface-variant mb-1">Public Metadata</h4>
+            <p class="text-xs text-on-surface-variant">Core details associated with your wallet and archives.</p>
+          </div>
+          <div class="md:col-span-2 space-y-8">
+            <!-- Display Name -->
+            <div class="space-y-2">
+              <label class="block text-xs font-medium text-on-surface-variant uppercase tracking-wider">Display Name</label>
+              <input type="text"
+                     value.bind="displayName"
+                     placeholder="Your display name"
+                     class="w-full px-4 py-3 bg-surface-container-lowest border border-outline-variant/20 rounded-md text-sm focus:ring-2 focus:ring-primary-container/20 focus:border-primary-container outline-none transition-all" />
+            </div>
+            <!-- Bio -->
+            <div class="space-y-2">
+              <label class="block text-xs font-medium text-on-surface-variant uppercase tracking-wider">Biography</label>
+              <textarea value.bind="biography"
+                        placeholder="Tell us about yourself..."
+                        class="w-full px-4 py-3 bg-surface-container-lowest border border-outline-variant/20 rounded-md text-sm font-serif leading-relaxed focus:ring-2 focus:ring-primary-container/20 focus:border-primary-container outline-none transition-all"
+                        rows="4"></textarea>
+              <p class="text-[0.7rem] text-on-surface-variant/40 text-right">Character count: ${bioCharCount} / 280</p>
+            </div>
+            <!-- Website / Location -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div class="space-y-2">
+                <label class="block text-xs font-medium text-on-surface-variant uppercase tracking-wider">Website</label>
+                <div class="flex">
+                  <span class="inline-flex items-center px-3 rounded-l-md border border-r-0 border-outline-variant/20 bg-surface-container-low text-on-surface-variant text-xs font-mono">https://</span>
+                  <input type="text"
+                         value.bind="website"
+                         placeholder="example.com"
+                         class="w-full px-4 py-3 bg-surface-container-lowest border border-outline-variant/20 rounded-r-md text-sm focus:ring-2 focus:ring-primary-container/20 outline-none transition-all" />
+                </div>
+              </div>
+              <div class="space-y-2">
+                <label class="block text-xs font-medium text-on-surface-variant uppercase tracking-wider">Location</label>
+                <div class="relative">
+                  <span class="absolute left-3 top-1/2 -translate-y-1/2 material-symbols-outlined text-on-surface-variant/40 text-sm">location_on</span>
+                  <input type="text"
+                         value.bind="location"
+                         placeholder="City, Country"
+                         class="w-full pl-10 pr-4 py-3 bg-surface-container-lowest border border-outline-variant/20 rounded-md text-sm focus:ring-2 focus:ring-primary-container/20 outline-none transition-all" />
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Financial Visibility -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-8 items-start border-t border-outline-variant/10 pt-12">
+          <div>
+            <h4 class="font-medium text-sm uppercase tracking-widest text-on-surface-variant mb-1">Asset Transparency</h4>
+            <p class="text-xs text-on-surface-variant">Toggle how much financial metadata is exposed in your public profile.</p>
+          </div>
+          <div class="md:col-span-2">
+            <div class="p-6 bg-surface-container-lowest border border-outline-variant/20 rounded-xl flex items-center justify-between">
+              <div class="flex items-center gap-4">
+                <div class="h-10 w-10 rounded-full bg-tertiary/10 flex items-center justify-center text-tertiary">
+                  <span class="material-symbols-outlined">payments</span>
+                </div>
+                <div>
+                  <p class="text-sm font-medium">Display Wallet Balance</p>
+                  <p class="text-xs text-on-surface-variant">Show your total holdings publicly</p>
+                </div>
+              </div>
+              <label class="relative inline-flex items-center cursor-pointer">
+                <input type="checkbox" checked.bind="showWalletBalance" class="sr-only peer" />
+                <div class="w-11 h-6 bg-surface-container-high peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary"></div>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- Action Bar -->
+        <div class="border-t border-outline-variant/10 pt-12 flex items-center justify-end gap-4">
+          <button click.trigger="discardChanges()"
+                  class="px-6 py-2.5 text-sm font-medium text-on-surface-variant hover:bg-surface-container-high rounded-md transition-colors">
+            Discard changes
+          </button>
+          <button click.trigger="saveChanges()"
+                  class="px-8 py-2.5 btn-primary rounded-md text-sm font-medium ambient-shadow active:scale-[0.98] transition-all
+                         ${isSaving ? 'opacity-70' : ''}">
+            ${isSaving ? 'Saving...' : 'Save Changes'}
+          </button>
+        </div>
+      </section>
+    </main>
+
+    <!-- Other sections placeholder -->
+    <main if.bind="activeSection !== 'profile'" class="p-12 max-w-5xl mx-auto">
+      <header class="mb-12">
+        <h3 class="font-serif text-4xl text-on-surface mb-2 capitalize">${activeSection}</h3>
+        <p class="font-sans text-on-surface-variant">Configure your ${activeSection} settings.</p>
+      </header>
+      <div class="text-center py-16">
+        <span class="material-symbols-outlined text-4xl text-on-surface-variant/20 mb-4">construction</span>
+        <p class="text-on-surface-variant/40">This section is under construction.</p>
+      </div>
+    </main>
+  </div>
+</div>

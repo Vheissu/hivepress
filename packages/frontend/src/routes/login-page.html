@@ -1,0 +1,88 @@
+<div class="min-h-[80vh] flex items-center justify-center px-4">
+  <div class="max-w-md w-full">
+    <!-- Header -->
+    <div class="text-center mb-12">
+      <div class="w-16 h-16 bg-primary rounded-2xl flex items-center justify-center mx-auto mb-6">
+        <span class="material-symbols-outlined text-on-primary text-3xl">hub</span>
+      </div>
+      <h1 class="text-3xl font-medium text-on-surface mb-2">Welcome to HivePress</h1>
+      <p class="text-on-surface-variant">Sign in with your Hive account to continue</p>
+    </div>
+
+    <!-- Login Card -->
+    <div class="bg-surface-container-lowest p-8 rounded-xl ambient-shadow">
+      <!-- Username Input -->
+      <div class="mb-6">
+        <label class="block text-xs font-medium text-on-surface-variant uppercase tracking-wider mb-2">Hive Username</label>
+        <div class="relative">
+          <span class="absolute left-4 top-1/2 -translate-y-1/2 text-on-surface-variant/40 text-sm font-medium">@</span>
+          <input type="text"
+                 value.bind="username"
+                 placeholder="username"
+                 class="w-full pl-9 pr-4 py-3 bg-surface-container-lowest border border-outline-variant/20 rounded-lg text-sm focus:ring-2 focus:ring-primary-container outline-none transition-all" />
+        </div>
+      </div>
+
+      <!-- Provider Selection -->
+      <div class="mb-8">
+        <label class="block text-xs font-medium text-on-surface-variant uppercase tracking-wider mb-3">Sign-in Method</label>
+        <div class="space-y-2">
+          <!-- Keychain -->
+          <button click.trigger="selectProvider('keychain')"
+                  class="w-full flex items-center gap-4 p-4 rounded-lg transition-all
+                         ${selectedProvider === 'keychain' ? 'bg-primary/5 ring-2 ring-primary' : 'bg-surface-container-low hover:bg-surface-container'}">
+            <span class="material-symbols-outlined text-primary">key</span>
+            <div class="text-left flex-1">
+              <span class="text-sm font-medium">Hive Keychain</span>
+              <p class="text-xs text-on-surface-variant">Browser extension (recommended)</p>
+            </div>
+            <span if.bind="selectedProvider === 'keychain'" class="material-symbols-outlined text-primary text-sm">check_circle</span>
+          </button>
+
+          <!-- HiveSigner -->
+          <button click.trigger="selectProvider('hivesigner')"
+                  class="w-full flex items-center gap-4 p-4 rounded-lg transition-all
+                         ${selectedProvider === 'hivesigner' ? 'bg-primary/5 ring-2 ring-primary' : 'bg-surface-container-low hover:bg-surface-container'}">
+            <span class="material-symbols-outlined text-primary">login</span>
+            <div class="text-left flex-1">
+              <span class="text-sm font-medium">HiveSigner</span>
+              <p class="text-xs text-on-surface-variant">OAuth-based authentication</p>
+            </div>
+            <span if.bind="selectedProvider === 'hivesigner'" class="material-symbols-outlined text-primary text-sm">check_circle</span>
+          </button>
+
+          <!-- HiveAuth -->
+          <button click.trigger="selectProvider('hiveauth')"
+                  class="w-full flex items-center gap-4 p-4 rounded-lg transition-all
+                         ${selectedProvider === 'hiveauth' ? 'bg-primary/5 ring-2 ring-primary' : 'bg-surface-container-low hover:bg-surface-container'}">
+            <span class="material-symbols-outlined text-primary">qr_code_2</span>
+            <div class="text-left flex-1">
+              <span class="text-sm font-medium">HiveAuth</span>
+              <p class="text-xs text-on-surface-variant">QR code authentication</p>
+            </div>
+            <span if.bind="selectedProvider === 'hiveauth'" class="material-symbols-outlined text-primary text-sm">check_circle</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Error Message -->
+      <div if.bind="errorMessage"
+           class="mb-4 p-3 bg-error-container rounded-lg text-sm text-error">
+        ${errorMessage}
+      </div>
+
+      <!-- Login Button -->
+      <button click.trigger="login()"
+              class="w-full btn-primary py-3.5 rounded-lg font-medium text-sm transition-all active:scale-[0.98]
+                     ${isLoading ? 'opacity-70' : ''}">
+        ${isLoading ? 'Signing in...' : 'Sign In'}
+      </button>
+    </div>
+
+    <!-- Footer text -->
+    <p class="text-center text-xs text-on-surface-variant/40 mt-8">
+      No account? Create one at
+      <a href="https://signup.hive.io" target="_blank" class="text-primary hover:underline">signup.hive.io</a>
+    </p>
+  </div>
+</div>

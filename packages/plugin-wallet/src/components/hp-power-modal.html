@@ -1,0 +1,60 @@
+<!-- Power Up / Power Down Modal -->
+<div class="modal-overlay" click.self="close()">
+  <div class="modal-content">
+    <div class="flex items-center justify-between mb-6">
+      <h2 class="modal-title mb-0">${title}</h2>
+      <button click.trigger="close()" class="text-on-surface-variant/40 hover:text-on-surface transition-colors">
+        <span class="material-symbols-outlined">close</span>
+      </button>
+    </div>
+
+    <!-- Description -->
+    <p class="text-sm text-on-surface-variant mb-6 leading-relaxed">${description}</p>
+
+    <!-- Success Message -->
+    <div if.bind="success" class="mb-4 px-4 py-3 rounded-md bg-success/10 text-success text-sm">
+      ${success}
+    </div>
+
+    <!-- Error Message -->
+    <div if.bind="error" class="mb-4 px-4 py-3 rounded-md bg-error/10 text-error text-sm">
+      ${error}
+    </div>
+
+    <div class="space-y-5">
+      <!-- Amount -->
+      <div>
+        <label class="form-label">
+          Amount (${isPowerUp ? 'HIVE' : 'VESTS'})
+        </label>
+        <input type="number"
+               value.bind="amount"
+               placeholder="0.000"
+               step="${isPowerUp ? '0.001' : '0.000001'}"
+               min="0"
+               class="form-input" />
+      </div>
+
+      <!-- Power Down Warning -->
+      <div if.bind="!isPowerUp" class="flex items-start gap-3 px-4 py-3 bg-warning/5 rounded-md">
+        <span class="material-symbols-outlined text-warning text-base mt-0.5">info</span>
+        <p class="text-xs text-on-surface-variant leading-relaxed">
+          Power down withdrawals happen weekly over 13 weeks. Each week,
+          1/13 of the total amount will be converted to liquid HIVE.
+        </p>
+      </div>
+
+      <!-- Submit -->
+      <button click.trigger="submit()"
+              disabled.bind="!isValid || isSubmitting"
+              class="btn-primary w-full py-3 text-sm font-medium flex items-center justify-center gap-2
+                     ${!isValid ? 'opacity-50 cursor-not-allowed' : ''}">
+        <span class="material-symbols-outlined text-base" if.bind="!isSubmitting">
+          ${isPowerUp ? 'bolt' : 'download'}
+        </span>
+        <span class="material-symbols-outlined text-base animate-spin" if.bind="isSubmitting">progress_activity</span>
+        ${isSubmitting ? 'Processing...' : title}
+      </button>
+    </div>
+  </div>
+</div>

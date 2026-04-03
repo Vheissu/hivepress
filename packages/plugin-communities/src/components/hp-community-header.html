@@ -1,0 +1,104 @@
+<!-- Community Header -->
+<div class="community-header">
+  <!-- Banner -->
+  <div class="community-banner">
+    <div class="absolute inset-0 bg-gradient-to-br from-primary/5 to-primary-container/10"></div>
+  </div>
+
+  <!-- Info Section -->
+  <div class="px-6 pb-6">
+    <!-- Avatar + Title Row -->
+    <div class="flex items-end gap-4 -mt-8 mb-4">
+      <img if.bind="community.avatar_url"
+           src.bind="community.avatar_url"
+           alt="${community.title}"
+           class="w-16 h-16 rounded-xl object-cover ring-4 ring-surface-container-lowest" />
+      <div if.bind="!community.avatar_url"
+           class="w-16 h-16 rounded-xl bg-primary-fixed flex items-center justify-center ring-4 ring-surface-container-lowest">
+        <span class="text-lg font-medium text-primary">${communityInitials}</span>
+      </div>
+
+      <div class="flex-1 min-w-0 pb-1">
+        <div class="flex items-center gap-3">
+          <h1 class="font-serif text-xl tracking-tight text-on-surface">${community.title}</h1>
+          <span if.bind="community.is_nsfw"
+                class="px-1.5 py-0.5 text-[9px] font-medium uppercase tracking-wider bg-secondary/10 text-secondary rounded">
+            NSFW
+          </span>
+        </div>
+        <p class="text-xs text-on-surface-variant/50 font-mono">${community.name}</p>
+      </div>
+
+      <!-- Subscribe Button -->
+      <button click.trigger="toggleSubscription()"
+              disabled.bind="isSubscribing"
+              class="px-5 py-2 text-xs font-medium rounded-md transition-all flex items-center gap-1.5
+                     ${isSubscribed
+                       ? 'bg-surface-container-high text-on-surface hover:bg-surface-container-highest'
+                       : 'btn-primary'}">
+        <span class="material-symbols-outlined text-sm" if.bind="!isSubscribing">
+          ${isSubscribed ? 'check' : 'add'}
+        </span>
+        <span class="material-symbols-outlined text-sm animate-spin" if.bind="isSubscribing">progress_activity</span>
+        ${isSubscribed ? 'Subscribed' : 'Subscribe'}
+      </button>
+    </div>
+
+    <!-- Description -->
+    <p if.bind="community.about" class="text-sm text-on-surface-variant leading-relaxed mb-4 max-w-2xl">
+      ${community.about}
+    </p>
+
+    <!-- Stats Row -->
+    <div class="flex items-center gap-6 mb-5">
+      <div class="flex items-center gap-1.5">
+        <span class="text-sm font-medium text-on-surface">${subscriberCount}</span>
+        <span class="text-xs text-on-surface-variant/50">subscribers</span>
+      </div>
+      <div class="flex items-center gap-1.5">
+        <span class="text-sm font-medium text-on-surface">${community.num_authors}</span>
+        <span class="text-xs text-on-surface-variant/50">active authors</span>
+      </div>
+      <div class="flex items-center gap-1.5">
+        <span class="text-sm font-medium text-on-surface">${community.num_pending}</span>
+        <span class="text-xs text-on-surface-variant/50">pending posts</span>
+      </div>
+    </div>
+
+    <!-- Team -->
+    <div if.bind="teamLeaders.length > 0" class="flex items-center gap-2 mb-5">
+      <span class="text-[10px] uppercase tracking-widest font-medium text-on-surface-variant/40">Team:</span>
+      <div class="flex items-center gap-2">
+        <span repeat.for="leader of teamLeaders"
+              class="inline-flex items-center gap-1 px-2 py-0.5 bg-surface-container-low rounded-md text-[11px]">
+          <span class="font-medium text-primary">@${leader.name}</span>
+          <span class="text-on-surface-variant/40">${leader.role}</span>
+        </span>
+      </div>
+    </div>
+
+    <!-- Sort Tabs -->
+    <div class="flex items-center gap-6">
+      <button click.trigger="setSort('trending')"
+              class="feed-tab ${activeSort === 'trending' ? 'active' : ''}">
+        Trending
+      </button>
+      <button click.trigger="setSort('hot')"
+              class="feed-tab ${activeSort === 'hot' ? 'active' : ''}">
+        Hot
+      </button>
+      <button click.trigger="setSort('created')"
+              class="feed-tab ${activeSort === 'created' ? 'active' : ''}">
+        New
+      </button>
+      <button click.trigger="setSort('payout')"
+              class="feed-tab ${activeSort === 'payout' ? 'active' : ''}">
+        Payouts
+      </button>
+      <button click.trigger="setSort('muted')"
+              class="feed-tab ${activeSort === 'muted' ? 'active' : ''}">
+        Muted
+      </button>
+    </div>
+  </div>
+</div>

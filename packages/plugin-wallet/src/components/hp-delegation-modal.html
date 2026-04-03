@@ -1,0 +1,73 @@
+<!-- Delegation Modal -->
+<div class="modal-overlay" click.self="close()">
+  <div class="modal-content">
+    <div class="flex items-center justify-between mb-6">
+      <h2 class="modal-title mb-0">Delegate Hive Power</h2>
+      <button click.trigger="close()" class="text-on-surface-variant/40 hover:text-on-surface transition-colors">
+        <span class="material-symbols-outlined">close</span>
+      </button>
+    </div>
+
+    <p class="text-sm text-on-surface-variant mb-6 leading-relaxed">
+      Delegate your Hive Power to another account. This grants them influence
+      without transferring ownership. Set amount to 0 to remove an existing delegation.
+    </p>
+
+    <!-- Success Message -->
+    <div if.bind="success" class="mb-4 px-4 py-3 rounded-md bg-success/10 text-success text-sm">
+      ${success}
+    </div>
+
+    <!-- Error Message -->
+    <div if.bind="error" class="mb-4 px-4 py-3 rounded-md bg-error/10 text-error text-sm">
+      ${error}
+    </div>
+
+    <div class="space-y-5">
+      <!-- Delegatee -->
+      <div>
+        <label class="form-label">Delegate To</label>
+        <div class="relative">
+          <span class="absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant/40 text-sm">@</span>
+          <input type="text"
+                 value.bind="delegatee"
+                 placeholder="username"
+                 class="form-input pl-7" />
+        </div>
+      </div>
+
+      <!-- Amount -->
+      <div>
+        <label class="form-label">Amount (VESTS)</label>
+        <input type="number"
+               value.bind="amount"
+               placeholder="0.000000"
+               step="0.000001"
+               min="0"
+               class="form-input" />
+        <p class="text-[10px] text-on-surface-variant/40 mt-1.5">
+          Set to 0 to remove the delegation to this account.
+        </p>
+      </div>
+
+      <!-- Undelegate Warning -->
+      <div if.bind="isUndelegating" class="flex items-start gap-3 px-4 py-3 bg-warning/5 rounded-md">
+        <span class="material-symbols-outlined text-warning text-base mt-0.5">info</span>
+        <p class="text-xs text-on-surface-variant leading-relaxed">
+          Removing a delegation takes 5 days. The HP will be returned to your
+          account after the cooldown period.
+        </p>
+      </div>
+
+      <!-- Submit -->
+      <button click.trigger="submit()"
+              disabled.bind="!isValid || isSubmitting"
+              class="btn-primary w-full py-3 text-sm font-medium flex items-center justify-center gap-2
+                     ${!isValid ? 'opacity-50 cursor-not-allowed' : ''}">
+        <span class="material-symbols-outlined text-base" if.bind="!isSubmitting">handshake</span>
+        <span class="material-symbols-outlined text-base animate-spin" if.bind="isSubmitting">progress_activity</span>
+        ${isSubmitting ? 'Processing...' : (isUndelegating ? 'Remove Delegation' : 'Delegate HP')}
+      </button>
+    </div>
+  </div>
+</div>

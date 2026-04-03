@@ -1,0 +1,84 @@
+<!-- Community Selector Dropdown -->
+<div class="relative">
+  <!-- Selected Value / Trigger -->
+  <button click.trigger="toggleDropdown()"
+          class="form-select flex items-center justify-between gap-2 cursor-pointer text-left w-full">
+    <div class="flex items-center gap-2 flex-1 min-w-0">
+      <template if.bind="selectedCommunity">
+        <img if.bind="selectedCommunity.avatar_url"
+             src.bind="selectedCommunity.avatar_url"
+             alt=""
+             class="w-5 h-5 rounded-full object-cover flex-shrink-0" />
+        <span class="text-sm font-medium text-on-surface truncate">${selectedCommunity.title}</span>
+      </template>
+      <span if.bind="!selectedCommunity" class="text-sm text-outline">${placeholder}</span>
+    </div>
+    <div class="flex items-center gap-1">
+      <button if.bind="selectedCommunity"
+              click.trigger="clearSelection()"
+              class="text-on-surface-variant/40 hover:text-on-surface transition-colors">
+        <span class="material-symbols-outlined text-sm">close</span>
+      </button>
+      <span class="material-symbols-outlined text-base text-on-surface-variant/40 transition-transform ${isOpen ? 'rotate-180' : ''}">
+        expand_more
+      </span>
+    </div>
+  </button>
+
+  <!-- Dropdown Panel -->
+  <div if.bind="isOpen"
+       class="absolute top-full left-0 right-0 mt-1 bg-surface-container-lowest rounded-lg ambient-shadow z-50 overflow-hidden max-h-[320px] flex flex-col">
+    <!-- Search Input -->
+    <div class="p-2">
+      <div class="relative">
+        <span class="material-symbols-outlined absolute left-2.5 top-1/2 -translate-y-1/2 text-on-surface-variant/40 text-base">search</span>
+        <input type="text"
+               value.bind="searchQuery"
+               input.trigger="filterCommunities()"
+               placeholder="Search communities..."
+               class="w-full pl-8 pr-3 py-1.5 text-xs bg-surface-container-low rounded-md border-none outline-none focus:ring-1 focus:ring-primary-container transition-all"
+               blur.trigger="closeDropdown()" />
+      </div>
+    </div>
+
+    <!-- No Community Option -->
+    <button click.trigger="clearSelection()"
+            class="flex items-center gap-3 px-3 py-2.5 text-sm text-on-surface-variant hover:bg-surface-container-low transition-colors text-left">
+      <span class="material-symbols-outlined text-base">public</span>
+      <span>No community (personal blog)</span>
+    </button>
+
+    <!-- Community List -->
+    <div class="overflow-y-auto flex-1">
+      <div if.bind="isLoading" class="flex items-center justify-center py-8">
+        <span class="material-symbols-outlined text-on-surface-variant/30 animate-spin">progress_activity</span>
+      </div>
+
+      <div if.bind="!isLoading && filteredCommunities.length === 0" class="py-6 text-center">
+        <p class="text-xs text-on-surface-variant/50">No communities found</p>
+      </div>
+
+      <button repeat.for="community of filteredCommunities"
+              click.trigger="selectCommunity(community)"
+              class="flex items-center gap-3 px-3 py-2.5 w-full text-left hover:bg-surface-container-low transition-colors
+                     ${value === community.name ? 'bg-primary-fixed/30' : ''}">
+        <img if.bind="community.avatar_url"
+             src.bind="community.avatar_url"
+             alt=""
+             class="w-7 h-7 rounded-full object-cover flex-shrink-0" />
+        <div if.bind="!community.avatar_url"
+             class="w-7 h-7 rounded-full bg-surface-container-high flex items-center justify-center flex-shrink-0">
+          <span class="material-symbols-outlined text-on-surface-variant/40 text-sm">groups</span>
+        </div>
+        <div class="flex-1 min-w-0">
+          <p class="text-sm font-medium text-on-surface truncate">${community.title}</p>
+          <p class="text-[10px] text-on-surface-variant/50 truncate">
+            ${formatSubscribers(community.subscribers)} subscribers
+          </p>
+        </div>
+        <span if.bind="value === community.name"
+              class="material-symbols-outlined text-primary text-base">check</span>
+      </button>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,43 @@
+<!-- Community Rules Widget -->
+<div class="bg-surface-container-lowest rounded-lg p-5">
+  <!-- Header -->
+  <button click.trigger="toggleCollapse()"
+          class="flex items-center justify-between w-full text-left">
+    <div class="flex items-center gap-2">
+      <span class="material-symbols-outlined text-on-surface-variant text-lg">gavel</span>
+      <h3 class="text-[11px] uppercase tracking-widest font-medium text-on-surface-variant/60">
+        Community Rules
+      </h3>
+    </div>
+    <span class="material-symbols-outlined text-on-surface-variant/40 text-base transition-transform
+                ${collapsed ? '' : 'rotate-180'}">
+      expand_more
+    </span>
+  </button>
+
+  <!-- Rules List -->
+  <div if.bind="!collapsed" class="mt-4 space-y-4">
+    <div repeat.for="rule of rules" class="flex gap-3">
+      <!-- Rule Number -->
+      <div class="w-6 h-6 rounded-md bg-surface-container-low flex items-center justify-center flex-shrink-0 mt-0.5">
+        <span class="text-[10px] font-mono font-medium text-on-surface-variant">${rule.number}</span>
+      </div>
+
+      <!-- Rule Content -->
+      <div class="flex-1 min-w-0">
+        <p class="text-sm font-medium text-on-surface">${rule.title}</p>
+        <p if.bind="rule.description"
+           class="text-xs text-on-surface-variant/60 mt-0.5 leading-relaxed">
+          ${rule.description}
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Collapsed Summary -->
+  <div if.bind="collapsed" class="mt-3">
+    <p class="text-xs text-on-surface-variant/50">
+      ${rules.length} rules &middot; Click to expand
+    </p>
+  </div>
+</div>

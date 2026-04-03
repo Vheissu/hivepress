@@ -1,0 +1,109 @@
+<!-- Hive Engine Token Wallet: The Modern Archivist -->
+<div class="max-w-5xl mx-auto px-8 py-8">
+
+  <!-- Header -->
+  <div class="flex items-center justify-between mb-8">
+    <div>
+      <h1 class="font-serif text-2xl tracking-tight text-on-surface">Hive Engine Tokens</h1>
+      <p class="text-xs text-on-surface-variant/50 mt-1 font-mono">
+        ${tokenCount} tokens &middot; ~${formatHiveValue(totalHiveValue)} HIVE total
+      </p>
+    </div>
+    <div class="flex items-center gap-3">
+      <button click.trigger="toggleSmallBalances()"
+              class="text-xs font-medium px-3 py-1.5 rounded-md transition-colors
+                     ${hideSmallBalances ? 'bg-primary/10 text-primary' : 'bg-surface-container-low text-on-surface-variant'}">
+        ${hideSmallBalances ? 'Showing non-zero' : 'Showing all'}
+      </button>
+      <div class="relative">
+        <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant/40 text-base">search</span>
+        <input type="text"
+               value.bind="searchQuery"
+               placeholder="Search tokens..."
+               class="search-input w-48 py-2" />
+      </div>
+    </div>
+  </div>
+
+  <!-- Sort Controls -->
+  <div class="flex items-center gap-4 mb-4">
+    <span class="text-[10px] uppercase tracking-widest font-medium text-on-surface-variant/40">Sort by:</span>
+    <button click.trigger="setSortBy('value')"
+            class="feed-tab text-xs ${sortBy === 'value' ? 'active' : ''}">Value</button>
+    <button click.trigger="setSortBy('balance')"
+            class="feed-tab text-xs ${sortBy === 'balance' ? 'active' : ''}">Balance</button>
+    <button click.trigger="setSortBy('name')"
+            class="feed-tab text-xs ${sortBy === 'name' ? 'active' : ''}">Name</button>
+  </div>
+
+  <!-- Loading -->
+  <div if.bind="isLoading" class="space-y-3">
+    <div class="skeleton h-16 rounded-lg" repeat.for="i of 6"></div>
+  </div>
+
+  <!-- Not Logged In -->
+  <div if.bind="!authService.isLoggedIn && !isLoading" class="empty-state">
+    <span class="material-symbols-outlined">lock</span>
+    <p class="empty-state-title">Sign in to view tokens</p>
+    <p class="empty-state-description">Connect your account to see your Hive Engine token balances.</p>
+  </div>
+
+  <!-- Error -->
+  <div if.bind="error && !isLoading" class="empty-state">
+    <span class="material-symbols-outlined">error</span>
+    <p class="empty-state-title">Unable to load tokens</p>
+    <p class="empty-state-description">${error}</p>
+  </div>
+
+  <!-- Token List -->
+  <div if.bind="!isLoading && !error && authService.isLoggedIn" class="space-y-2">
+    <div if.bind="filteredTokens.length === 0" class="empty-state">
+      <span class="material-symbols-outlined">token</span>
+      <p class="empty-state-title">No tokens found</p>
+      <p class="empty-state-description">
+        ${searchQuery ? 'No tokens matching your search.' : 'No Hive Engine tokens in this account.'}
+      </p>
+    </div>
+
+    <div repeat.for="token of filteredTokens"
+         class="flex items-center gap-4 px-5 py-4 bg-surface-container-lowest rounded-lg hover:translate-y-[-1px] transition-all">
+      <!-- Token Icon -->
+      <div class="w-10 h-10 rounded-lg bg-surface-container-low flex items-center justify-center flex-shrink-0">
+        <img if.bind="token.icon" src.bind="token.icon" alt="" class="w-6 h-6 rounded" />
+        <span if.bind="!token.icon" class="text-xs font-mono font-medium text-on-surface-variant">
+          ${token.symbol.substring(0, 3)}
+        </span>
+      </div>
+
+      <!-- Token Info -->
+      <div class="flex-1 min-w-0">
+        <div class="flex items-center gap-2">
+          <span class="text-sm font-medium text-on-surface">${token.symbol}</span>
+          <span if.bind="token.market"
+                class="text-[10px] font-mono ${isPriceUp(token.market.priceChangePercent) ? 'text-success' : 'text-error'}">
+            ${formatPriceChange(token.market.priceChangePercent)}
+          </span>
+        </div>
+        <p class="text-[10px] text-on-surface-variant/40 truncate">${token.name}</p>
+      </div>
+
+      <!-- Liquid Balance -->
+      <div class="text-right">
+        <p class="font-mono text-sm font-medium text-on-surface">${formatBalance(token.balance)}</p>
+        <p class="text-[10px] text-on-surface-variant/40">liquid</p>
+      </div>
+
+      <!-- Staked -->
+      <div class="text-right" if.bind="parseFloat(token.stake) > 0">
+        <p class="font-mono text-sm text-on-surface-variant">${formatBalance(token.stake)}</p>
+        <p class="text-[10px] text-on-surface-variant/40">staked</p>
+      </div>
+
+      <!-- HIVE Value -->
+      <div class="text-right min-w-[80px]">
+        <p class="font-mono text-sm text-tertiary">${formatHiveValue(token.hiveValue)}</p>
+        <p class="text-[10px] text-on-surface-variant/40">HIVE</p>
+      </div>
+    </div>
+  </div>
+</div>

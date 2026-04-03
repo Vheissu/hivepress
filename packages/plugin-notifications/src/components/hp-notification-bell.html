@@ -1,0 +1,12 @@
+<!-- Notification Bell -->
+<div if.bind="isLoggedIn"
+     class="relative cursor-pointer"
+     click.trigger="navigateToNotifications()">
+  <span class="material-symbols-outlined text-on-surface-variant hover:text-primary transition-colors text-xl">
+    ${hasUnread ? 'notifications_active' : 'notifications'}
+  </span>
+  <span if.bind="hasUnread"
+        class="absolute -top-1.5 -right-1.5 badge badge-secondary text-[9px]">
+    ${displayCount}
+  </span>
+</div>

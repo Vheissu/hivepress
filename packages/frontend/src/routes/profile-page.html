@@ -1,0 +1,140 @@
+<div class="max-w-[780px] mx-auto bg-surface relative">
+  <!-- Loading -->
+  <div if.bind="isLoading" class="px-8 py-12">
+    <hp-skeleton type="block" count="1"></hp-skeleton>
+    <hp-skeleton type="text" count="2"></hp-skeleton>
+    <hp-skeleton type="post-card" count="2"></hp-skeleton>
+  </div>
+
+  <!-- Profile Content -->
+  <div if.bind="!isLoading && account">
+    <!-- Cover Image -->
+    <div class="h-[200px] w-full overflow-hidden bg-surface-container-high">
+      <img if.bind="coverUrl"
+           src.bind="coverUrl"
+           alt="Cover"
+           class="w-full h-full object-cover" />
+      <div if.bind="!coverUrl" class="w-full h-full flex items-center justify-center">
+        <span class="material-symbols-outlined text-5xl text-on-surface-variant/20">landscape</span>
+      </div>
+    </div>
+
+    <!-- Avatar & Actions -->
+    <div class="px-8 -mt-10 relative flex justify-between items-end">
+      <div class="relative">
+        <img src.bind="avatarUrl"
+             alt="${username}"
+             class="w-20 h-20 rounded-full border-4 border-surface object-cover ambient-shadow" />
+      </div>
+      <div class="flex gap-3 mb-2">
+        <button class="text-primary font-medium text-sm py-2 px-5 hover:bg-surface-container-high transition-colors rounded-lg">
+          Mute
+        </button>
+        <button class="btn-primary font-medium text-sm py-2 px-6 rounded-lg ambient-shadow active:scale-95 transition-transform">
+          Follow
+        </button>
+      </div>
+    </div>
+
+    <!-- Profile Info -->
+    <div class="px-8 mt-4 space-y-4">
+      <div>
+        <h1 class="text-[28px] font-medium text-on-surface leading-tight tracking-tight font-sans">${profile.name || username}</h1>
+        <div class="flex items-center gap-2 text-on-surface-variant font-medium text-sm">
+          <span>@${username}</span>
+          <span class="w-1 h-1 bg-outline rounded-full"></span>
+          <span class="text-tertiary font-mono">${reputation} Rep</span>
+        </div>
+      </div>
+
+      <p if.bind="profile.about"
+         class="font-serif text-lg text-on-surface leading-relaxed max-w-xl">${profile.about}</p>
+
+      <div class="flex flex-wrap gap-x-6 gap-y-2 text-on-surface-variant text-sm font-medium">
+        <div if.bind="profile.location" class="flex items-center gap-1.5">
+          <span class="material-symbols-outlined text-base">location_on</span>
+          ${profile.location}
+        </div>
+        <div if.bind="profile.website" class="flex items-center gap-1.5">
+          <span class="material-symbols-outlined text-base">link</span>
+          <a class="text-primary hover:underline">${profile.website}</a>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <span class="material-symbols-outlined text-base">calendar_today</span>
+          Joined ${joinDate}
+        </div>
+      </div>
+
+      <!-- Follow Stats -->
+      <div class="flex gap-6 pt-2 pb-8">
+        <button class="hover:text-primary transition-colors">
+          <span class="font-medium text-on-surface">${followerCount.toLocaleString()}</span>
+          <span class="text-on-surface-variant text-sm"> Followers</span>
+        </button>
+        <button class="hover:text-primary transition-colors">
+          <span class="font-medium text-on-surface">${followingCount.toLocaleString()}</span>
+          <span class="text-on-surface-variant text-sm"> Following</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Profile Tabs -->
+    <div class="px-8 flex items-center gap-8 overflow-x-auto no-scrollbar border-b border-outline-variant/10">
+      <button repeat.for="tab of ['Posts', 'Comments', 'Replies', 'Reblogs', 'Wallet', 'Communities']"
+              click.trigger="switchTab(tab.toLowerCase())"
+              class="py-4 text-sm whitespace-nowrap transition-colors
+                     ${activeTab === tab.toLowerCase() ? 'text-primary border-b-2 border-primary font-medium' : 'text-on-surface-variant hover:text-on-surface font-medium'}">
+        ${tab}
+      </button>
+    </div>
+
+    <!-- Content Area: Posts -->
+    <section if.bind="activeTab === 'posts'" class="px-8 py-8 space-y-12">
+      <article repeat.for="post of posts" class="group" click.trigger="navigateToPost(post)">
+        <div class="flex justify-between items-start mb-2">
+          <div class="flex items-center gap-2 text-xs text-on-surface-variant font-medium">
+            <span if.bind="post.community_title"
+                  class="bg-surface-container px-2 py-0.5 rounded uppercase tracking-tighter">${post.community_title}</span>
+            <span>&bull; ${post.created | timeAgo}</span>
+          </div>
+          <button class="text-outline hover:text-on-surface">
+            <span class="material-symbols-outlined">more_horiz</span>
+          </button>
+        </div>
+        <h2 class="font-serif text-xl font-medium text-on-surface leading-snug group-hover:text-primary transition-colors cursor-pointer">
+          ${post.title}
+        </h2>
+        <div class="mt-4 flex items-center justify-between">
+          <div class="flex items-center gap-6">
+            <button class="flex items-center gap-1.5 text-on-surface-variant hover:text-primary transition-colors text-sm">
+              <span class="material-symbols-outlined text-lg">expand_less</span>
+              <span class="font-mono text-tertiary">${post.net_votes}</span>
+            </button>
+            <button class="flex items-center gap-1.5 text-on-surface-variant hover:text-primary transition-colors text-sm">
+              <span class="material-symbols-outlined text-lg">chat_bubble_outline</span>
+              ${post.children}
+            </button>
+          </div>
+          <span class="font-mono text-tertiary text-sm font-medium">${post.pending_payout_value}</span>
+        </div>
+      </article>
+
+      <div if.bind="posts.length === 0" class="text-center py-16">
+        <p class="text-on-surface-variant/40">No posts yet.</p>
+      </div>
+    </section>
+
+    <!-- Placeholder for other tabs -->
+    <section if.bind="activeTab !== 'posts'" class="px-8 py-16 text-center">
+      <span class="material-symbols-outlined text-4xl text-on-surface-variant/20 mb-4">construction</span>
+      <p class="text-on-surface-variant/40">The ${activeTab} view is under construction.</p>
+    </section>
+  </div>
+
+  <!-- Not Found -->
+  <div if.bind="!isLoading && !account" class="px-8 py-20 text-center">
+    <span class="material-symbols-outlined text-5xl text-on-surface-variant/30 mb-4">person_off</span>
+    <h3 class="text-xl font-medium text-on-surface-variant/60 mb-2">Account not found</h3>
+    <p class="text-sm text-on-surface-variant/40">The user @${username} does not exist.</p>
+  </div>
+</div>

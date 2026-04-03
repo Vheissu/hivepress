@@ -1,0 +1,12 @@
+<div class="relative inline-flex items-center gap-1">
+  <img if.bind="username"
+       src.bind="avatarUrl"
+       alt="${username}"
+       class="rounded-full object-cover bg-surface-container ${sizeClass}" />
+  <div if.bind="!username"
+       class="rounded-full bg-surface-container-high flex items-center justify-center ${sizeClass}">
+    <span class="material-symbols-outlined text-on-surface-variant">person</span>
+  </div>
+  <span if.bind="showBadge && repDisplay"
+        class="bg-surface-container-low py-0.5 rounded text-on-surface-variant/60 font-mono ${badgeSizeClass}">${repDisplay}</span>
+</div>

@@ -1,0 +1,36 @@
+<!-- Hive Engine Token Balance Card -->
+<div class="balance-card">
+  <!-- Header -->
+  <div class="flex items-center justify-between mb-3">
+    <div class="flex items-center gap-2">
+      <div class="w-7 h-7 rounded-md bg-surface-container-low flex items-center justify-center">
+        <img if.bind="token.icon" src.bind="token.icon" alt="" class="w-5 h-5 rounded" />
+        <span if.bind="!token.icon" class="text-[9px] font-mono font-medium text-on-surface-variant">
+          ${token.symbol.substring(0, 3)}
+        </span>
+      </div>
+      <span class="text-sm font-medium text-on-surface">${token.symbol}</span>
+    </div>
+    <span if.bind="market"
+          class="text-[10px] font-mono font-medium
+                 ${isPriceUp ? 'text-success' : 'text-error'}">
+      ${isPriceUp ? '+' : ''}${parseFloat(priceChangePercent).toFixed(2)}%
+    </span>
+  </div>
+
+  <!-- Balance -->
+  <p class="balance-amount text-xl">${liquidBalance}</p>
+  <p if.bind="hasStake" class="text-[10px] font-mono text-on-surface-variant/50 mt-1">
+    + ${stakedBalance} staked
+  </p>
+
+  <!-- Value -->
+  <div class="flex items-center justify-between mt-3 pt-3" style="border-top: 1px solid rgba(199, 196, 216, 0.1)">
+    <span class="text-[10px] text-on-surface-variant/40 font-mono">
+      ${lastPrice} HIVE
+    </span>
+    <span class="text-xs font-mono text-tertiary">
+      ~${hiveValue.toFixed(3)} HIVE
+    </span>
+  </div>
+</div>

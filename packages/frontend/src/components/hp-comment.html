@@ -1,0 +1,55 @@
+<div if.bind="comment" class="flex space-x-4" css="padding-left: ${depth > 0 ? '2rem' : '0'}">
+  <img src.bind="authorAvatar"
+       alt="${comment.author}"
+       class="w-7 h-7 rounded-full object-cover flex-shrink-0 cursor-pointer"
+       click.trigger="navigateToAuthor()" />
+  <div class="flex-1">
+    <!-- Comment Header -->
+    <div class="flex items-center space-x-2 mb-2">
+      <span class="text-xs font-medium cursor-pointer hover:text-primary" click.trigger="navigateToAuthor()">${comment.author}</span>
+      <span class="text-[10px] text-on-surface-variant/60">@${comment.author} &bull; ${timeAgo}</span>
+    </div>
+
+    <!-- Comment Body -->
+    <div class="font-serif text-base text-on-surface-variant mb-3 leading-relaxed"
+         innerhtml.bind="renderedBody"></div>
+
+    <!-- Comment Actions -->
+    <div class="flex items-center space-x-4">
+      <button class="flex items-center space-x-1 text-on-surface-variant/60 hover:text-primary transition-all">
+        <span class="material-symbols-outlined text-base">thumb_up</span>
+        <span class="text-[10px] font-medium">${comment.net_votes}</span>
+      </button>
+      <button click.trigger="toggleReply()"
+              class="text-[10px] font-medium text-on-surface-variant/60 hover:text-primary uppercase tracking-wider">
+        Reply
+      </button>
+    </div>
+
+    <!-- Reply Form -->
+    <div if.bind="showReplyForm" class="mt-4 bg-surface-container-lowest rounded-lg p-3">
+      <textarea value.bind="replyBody"
+                placeholder="Write a reply..."
+                class="w-full bg-transparent border-none focus:ring-0 text-sm resize-none min-h-[60px] outline-none"
+                rows="2"></textarea>
+      <div class="flex justify-end gap-2 mt-2">
+        <button click.trigger="toggleReply()"
+                class="px-3 py-1 text-xs font-medium text-on-surface-variant hover:text-on-surface">
+          Cancel
+        </button>
+        <button click.trigger="submitReply()"
+                class="px-4 py-1.5 btn-primary text-xs font-medium rounded-md">
+          Reply
+        </button>
+      </div>
+    </div>
+
+    <!-- Nested Replies -->
+    <div if.bind="comment.replies && comment.replies.length > 0"
+         class="mt-6 space-y-6 pl-6 border-l-2 border-surface-container">
+      <hp-comment repeat.for="reply of comment.replies"
+                  comment.bind="reply"
+                  depth.bind="depth + 1"></hp-comment>
+    </div>
+  </div>
+</div>

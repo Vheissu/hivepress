@@ -1,0 +1,91 @@
+<!-- Transfer Modal -->
+<div class="modal-overlay" click.self="close()">
+  <div class="modal-content">
+    <div class="flex items-center justify-between mb-6">
+      <h2 class="modal-title mb-0">Transfer Funds</h2>
+      <button click.trigger="close()" class="text-on-surface-variant/40 hover:text-on-surface transition-colors">
+        <span class="material-symbols-outlined">close</span>
+      </button>
+    </div>
+
+    <!-- Success Message -->
+    <div if.bind="success" class="mb-4 px-4 py-3 rounded-md bg-success/10 text-success text-sm">
+      ${success}
+    </div>
+
+    <!-- Error Message -->
+    <div if.bind="error" class="mb-4 px-4 py-3 rounded-md bg-error/10 text-error text-sm">
+      ${error}
+    </div>
+
+    <div class="space-y-5">
+      <!-- Transfer Type -->
+      <div>
+        <label class="form-label">Transfer Type</label>
+        <div class="flex gap-2">
+          <button click.trigger="transferType = 'transfer'"
+                  class="flex-1 px-3 py-2 text-xs font-medium rounded-md transition-colors
+                         ${transferType === 'transfer' ? 'bg-primary text-on-primary' : 'bg-surface-container-low text-on-surface-variant hover:bg-surface-container-high'}">
+            Direct Transfer
+          </button>
+          <button click.trigger="transferType = 'savings'"
+                  class="flex-1 px-3 py-2 text-xs font-medium rounded-md transition-colors
+                         ${transferType === 'savings' ? 'bg-primary text-on-primary' : 'bg-surface-container-low text-on-surface-variant hover:bg-surface-container-high'}">
+            To Savings
+          </button>
+        </div>
+      </div>
+
+      <!-- Recipient -->
+      <div>
+        <label class="form-label">Recipient</label>
+        <div class="relative">
+          <span class="absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant/40 text-sm">@</span>
+          <input type="text"
+                 value.bind="recipient"
+                 placeholder="username"
+                 class="form-input pl-7" />
+        </div>
+      </div>
+
+      <!-- Amount & Currency -->
+      <div>
+        <label class="form-label">Amount</label>
+        <div class="flex gap-2">
+          <input type="number"
+                 value.bind="amount"
+                 placeholder="0.000"
+                 step="0.001"
+                 min="0.001"
+                 class="form-input flex-1" />
+          <select value.bind="currency" class="form-select w-28">
+            <option value="HIVE">HIVE</option>
+            <option value="HBD">HBD</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Memo -->
+      <div>
+        <label class="form-label">Memo (optional)</label>
+        <input type="text"
+               value.bind="memo"
+               placeholder="Add a memo..."
+               class="form-input" />
+        <p class="text-[10px] text-on-surface-variant/40 mt-1">
+          Memos are stored publicly on the blockchain.
+        </p>
+      </div>
+
+      <!-- Submit -->
+      <button click.trigger="submit()"
+              disabled.bind="!isValid || isSubmitting"
+              class="btn-primary w-full py-3 text-sm font-medium flex items-center justify-center gap-2
+                     ${!isValid ? 'opacity-50 cursor-not-allowed' : ''}">
+        <span class="material-symbols-outlined text-base" if.bind="!isSubmitting">send</span>
+        <span class="material-symbols-outlined text-base animate-spin" if.bind="isSubmitting">progress_activity</span>
+        ${isSubmitting ? 'Sending...' : 'Send ' + formattedAmount}
+      </button>
+    </div>
+  </div>
+</div>

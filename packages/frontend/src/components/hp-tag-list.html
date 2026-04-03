@@ -1,0 +1,8 @@
+<div class="flex flex-wrap gap-2">
+  <span repeat.for="tag of tags"
+        click.trigger="navigateToTag(tag)"
+        class="px-3 py-1.5 bg-surface-container-high rounded text-xs font-medium text-on-surface-variant/80 transition-colors
+               ${clickable ? 'hover:bg-surface-container-highest cursor-pointer' : ''}">
+    #${tag}
+  </span>
+</div>

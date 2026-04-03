@@ -1,0 +1,62 @@
+<article if.bind="post"
+         class="group bg-surface-container-lowest p-6 rounded-lg transition-all hover:bg-white hover:ring-1 hover:ring-on-surface/5 cursor-pointer"
+         click.trigger="navigateToPost()">
+  <!-- Header: Author info -->
+  <header class="flex items-center justify-between mb-4">
+    <div class="flex items-center gap-3">
+      <img src.bind="authorAvatar"
+           alt="${post.author}"
+           class="w-9 h-9 rounded-full bg-surface-container object-cover"
+           click.trigger="navigateToAuthor($event)" />
+      <div>
+        <div class="flex items-center gap-2">
+          <span class="text-sm font-medium" click.trigger="navigateToAuthor($event)">${post.author}</span>
+          <span class="text-[10px] bg-surface-container-low px-1.5 py-0.5 rounded text-on-surface-variant/60 font-mono">${reputation}</span>
+          <span if.bind="communityTag"
+                class="text-[10px] uppercase tracking-widest text-primary font-medium">in ${communityTag}</span>
+        </div>
+        <p class="text-[11px] text-on-surface-variant/40">@${post.author} &bull; ${timeAgo}</p>
+      </div>
+    </div>
+    <span class="material-symbols-outlined text-on-surface-variant/30 hover:text-on-surface cursor-pointer text-xl">more_horiz</span>
+  </header>
+
+  <!-- Content -->
+  <div class="space-y-3 mb-4">
+    <h2 class="text-xl font-medium leading-tight font-serif group-hover:text-primary transition-colors">${post.title}</h2>
+    <p class="text-[15px] text-on-surface-variant/80 line-clamp-2 leading-relaxed">${excerpt}</p>
+  </div>
+
+  <!-- Thumbnail -->
+  <div if.bind="thumbnail"
+       class="relative aspect-video rounded-lg overflow-hidden bg-surface-container-low mb-6">
+    <img src.bind="thumbnail"
+         alt=""
+         class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+         loading="lazy" />
+  </div>
+
+  <!-- Footer: Actions -->
+  <footer class="flex items-center justify-between pt-2">
+    <div class="flex items-center gap-6">
+      <!-- Vote -->
+      <div class="flex items-center gap-1.5 group/action">
+        <span class="material-symbols-outlined text-lg text-on-surface-variant group-hover/action:text-primary transition-colors">expand_less</span>
+        <span class="text-xs font-mono font-medium text-tertiary">${payout}</span>
+        <span class="text-xs text-on-surface-variant">${post.net_votes}</span>
+      </div>
+      <!-- Comments -->
+      <div class="flex items-center gap-1.5 group/action">
+        <span class="material-symbols-outlined text-lg text-on-surface-variant group-hover/action:text-primary transition-colors">chat_bubble_outline</span>
+        <span class="text-xs text-on-surface-variant">${post.children}</span>
+      </div>
+      <!-- Reblogs -->
+      <div if.bind="reblogCount > 0" class="flex items-center gap-1.5 group/action">
+        <span class="material-symbols-outlined text-lg text-on-surface-variant group-hover/action:text-primary transition-colors">cached</span>
+        <span class="text-xs text-on-surface-variant">${reblogCount}</span>
+      </div>
+    </div>
+    <!-- Bookmark -->
+    <span class="material-symbols-outlined text-on-surface-variant hover:text-secondary cursor-pointer transition-colors">bookmark</span>
+  </footer>
+</article>

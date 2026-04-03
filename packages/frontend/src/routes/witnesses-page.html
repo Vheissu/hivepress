@@ -1,0 +1,59 @@
+<div class="max-w-[900px] mx-auto py-12 px-8">
+  <header class="mb-10">
+    <h1 class="font-serif text-4xl font-medium mb-3 text-on-surface">Witnesses</h1>
+    <p class="text-on-surface-variant leading-relaxed">The guardians of the Hive blockchain. Vote for witnesses to support network consensus.</p>
+  </header>
+
+  <!-- Loading -->
+  <div if.bind="isLoading">
+    <hp-skeleton type="block" count="5"></hp-skeleton>
+  </div>
+
+  <!-- Witness Table -->
+  <div if.bind="!isLoading" class="overflow-x-auto">
+    <table class="w-full text-sm">
+      <thead class="text-left border-b border-outline-variant/10">
+        <tr>
+          <th class="pb-4 font-medium text-on-surface-variant w-12">#</th>
+          <th class="pb-4 font-medium text-on-surface-variant">Witness</th>
+          <th class="pb-4 font-medium text-on-surface-variant text-right">Votes</th>
+          <th class="pb-4 font-medium text-on-surface-variant text-right">Missed</th>
+          <th class="pb-4 font-medium text-on-surface-variant text-right">Feed Price</th>
+          <th class="pb-4 font-medium text-on-surface-variant text-right">Version</th>
+          <th class="pb-4 font-medium text-on-surface-variant text-center w-20">Vote</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-outline-variant/5">
+        <tr repeat.for="witness of witnesses" class="group hover:bg-surface-container-lowest transition-colors">
+          <td class="py-4 font-mono text-on-surface-variant/60">${witness.rank}</td>
+          <td class="py-4">
+            <div class="flex items-center gap-3">
+              <img src="https://images.hive.blog/u/${witness.owner}/avatar"
+                   alt="${witness.owner}"
+                   class="w-7 h-7 rounded-full bg-surface-container-high object-cover" />
+              <span class="font-medium text-on-surface">${witness.owner}</span>
+            </div>
+          </td>
+          <td class="py-4 text-right font-mono text-primary">${witness.votes}</td>
+          <td class="py-4 text-right font-mono text-on-surface-variant">${witness.missedBlocks}</td>
+          <td class="py-4 text-right font-mono text-tertiary">${witness.feedPrice}</td>
+          <td class="py-4 text-right font-mono text-on-surface-variant text-xs">${witness.version}</td>
+          <td class="py-4 text-center">
+            <button click.trigger="toggleVote(witness)"
+                    class="w-8 h-8 rounded-full flex items-center justify-center transition-all
+                           ${witness.isVoted ? 'bg-primary text-on-primary' : 'bg-surface-container-high text-on-surface-variant hover:bg-surface-container-highest'}">
+              <span class="material-symbols-outlined text-sm"
+                    style="font-variation-settings: ${witness.isVoted ? \"'FILL' 1\" : \"'FILL' 0\"};">check</span>
+            </button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Empty State -->
+  <div if.bind="!isLoading && witnesses.length === 0" class="text-center py-20">
+    <span class="material-symbols-outlined text-5xl text-on-surface-variant/30 mb-4">verified_user</span>
+    <p class="text-on-surface-variant/40">No witness data available.</p>
+  </div>
+</div>

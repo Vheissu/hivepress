@@ -1,0 +1,28 @@
+<header class="sticky top-0 z-40 w-full glass">
+  <div class="flex items-center justify-between px-8 h-16 max-w-5xl mx-auto">
+    <div class="flex items-center gap-4">
+      <button if.bind="showBack"
+              click.trigger="goBack()"
+              class="flex items-center gap-2 text-on-surface-variant hover:text-on-surface transition-colors">
+        <span class="material-symbols-outlined">arrow_back</span>
+      </button>
+      <span class="text-lg font-medium text-on-surface">${title}</span>
+    </div>
+    <div class="flex items-center gap-6">
+      <div if.bind="showSearch" class="relative group">
+        <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant/40 text-lg">search</span>
+        <input type="text"
+               value.bind="searchQuery"
+               keyup.trigger="searchQuery && $event.key === 'Enter' ? search() : null"
+               placeholder="Search records..."
+               class="pl-10 pr-4 py-1.5 bg-surface-container-lowest rounded-full text-sm w-64 border-none ring-1 ring-on-surface/5 focus:ring-2 focus:ring-primary transition-all outline-none" />
+      </div>
+      <span class="material-symbols-outlined text-on-surface-variant hover:text-primary cursor-pointer transition-colors"
+            click.trigger="navigateTo('/notifications')">notifications</span>
+      <div class="w-8 h-8 rounded-full bg-surface-container-high overflow-hidden cursor-pointer"
+           click.trigger="navigateTo('/settings')">
+        <span class="material-symbols-outlined text-on-surface-variant flex items-center justify-center w-full h-full text-lg">person</span>
+      </div>
+    </div>
+  </div>
+</header>

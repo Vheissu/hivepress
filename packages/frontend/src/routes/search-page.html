@@ -1,0 +1,106 @@
+<div class="flex min-h-screen">
+  <!-- Main Content -->
+  <main class="flex-1 px-16 py-8">
+    <div class="max-w-3xl">
+      <!-- Header -->
+      <header class="mb-10">
+        <h1 class="font-serif text-4xl font-medium mb-2 text-on-surface">Search Results</h1>
+        <p if.bind="query" class="text-on-surface-variant font-sans text-sm">
+          Showing ${resultCount} records for "${query}"
+        </p>
+      </header>
+
+      <!-- Search Tabs -->
+      <div class="flex gap-8 border-b border-outline-variant/10 mb-12">
+        <button repeat.for="tab of ['Posts', 'Users', 'Communities', 'Tags']"
+                click.trigger="switchTab(tab.toLowerCase())"
+                class="pb-4 text-sm font-medium transition-all
+                       ${activeTab === tab.toLowerCase() ? 'border-b-2 border-primary text-primary' : 'text-on-surface-variant hover:text-on-surface'}">
+          ${tab}
+        </button>
+      </div>
+
+      <!-- Loading -->
+      <div if.bind="isLoading">
+        <hp-skeleton type="text" count="5"></hp-skeleton>
+      </div>
+
+      <div if.bind="errorMessage" class="mb-8 rounded-lg border border-error/20 bg-error/5 px-4 py-3 text-sm text-error">
+        ${errorMessage}
+      </div>
+
+      <!-- Post Results -->
+      <div if.bind="!isLoading && activeTab === 'posts'" class="flex flex-col gap-12">
+        <article repeat.for="post of results"
+                 class="group cursor-pointer"
+                 click.trigger="navigateToPost(post)">
+          <div class="flex items-center gap-3 mb-4">
+            <img src="https://images.hive.blog/u/${post.author}/avatar"
+                 alt="${post.author}"
+                 class="w-6 h-6 rounded-full object-cover" />
+            <span class="text-xs font-medium font-sans uppercase tracking-wider text-on-surface-variant">@${post.author}</span>
+            <span class="text-xs text-on-surface-variant/40">&bull;</span>
+            <time class="text-xs text-on-surface-variant/40">${post.created_at | timeAgo}</time>
+          </div>
+          <h2 class="font-serif text-2xl font-medium mb-3 group-hover:text-primary transition-colors leading-tight">${post.title}</h2>
+          <p class="text-sm leading-relaxed text-on-surface-variant">${post.snippet}</p>
+          <div class="flex items-center justify-between mt-4">
+            <div class="flex items-center gap-6">
+              <span if.bind="post.community"
+                    class="flex items-center gap-1.5 text-xs text-on-surface-variant">
+                <span class="material-symbols-outlined text-[16px]">groups</span>
+                /${post.community}
+              </span>
+              <div class="flex items-center gap-2 flex-wrap">
+                <span repeat.for="tag of post.tags"
+                      class="rounded-full bg-surface-container-low px-2 py-1 text-[11px] text-on-surface-variant">
+                  #${tag}
+                </span>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <div if.bind="results.length === 0" class="text-center py-16">
+          <span class="material-symbols-outlined text-4xl text-on-surface-variant/20 mb-4">search_off</span>
+          <p class="text-on-surface-variant/40">No results found for "${query}"</p>
+        </div>
+
+        <div if.bind="results.length > 0" class="mt-8 text-center">
+          <p class="text-xs uppercase tracking-widest text-on-surface-variant/40">
+            Showing the first ${results.length} matches
+          </p>
+        </div>
+      </div>
+
+      <!-- Other Tab Placeholders -->
+      <div if.bind="activeTab !== 'posts'" class="text-center py-16">
+        <span class="material-symbols-outlined text-4xl text-on-surface-variant/20 mb-4">construction</span>
+        <p class="text-on-surface-variant/40">Search by ${activeTab} is coming soon.</p>
+      </div>
+    </div>
+  </main>
+
+  <!-- Right Sidebar -->
+  <aside class="hidden xl:flex flex-col gap-8 p-8 w-[320px] sticky top-16 h-[calc(100vh-4rem)] bg-surface-container-low overflow-y-auto no-scrollbar">
+    <!-- Trending Tags -->
+    <section>
+      <h3 class="font-serif text-lg font-medium mb-6 text-on-surface">Trending Tags</h3>
+      <div class="flex flex-col gap-4">
+        <div repeat.for="tag of trendingTags" class="group cursor-pointer">
+          <div class="text-xs text-on-surface-variant/40 font-sans mb-1">${tag.count}</div>
+          <div class="font-serif text-lg font-medium group-hover:text-primary transition-colors">${tag.name}</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Curate CTA -->
+    <section class="mt-auto pb-24">
+      <div class="bg-surface-container-lowest p-6 rounded-xl ghost-border">
+        <h4 class="font-serif text-base font-medium mb-2">Curate the Archive</h4>
+        <p class="text-sm text-on-surface-variant font-sans leading-relaxed mb-4">Help the Hive identify high-quality research and records by voting on recent entries.</p>
+        <button class="w-full bg-inverse-surface text-inverse-on-surface py-2 rounded-lg text-sm font-medium hover:opacity-90 transition-opacity">Start Curating</button>
+      </div>
+    </section>
+  </aside>
+</div>

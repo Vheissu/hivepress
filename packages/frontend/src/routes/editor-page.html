@@ -1,0 +1,173 @@
+<!-- Editor Top Nav -->
+<header class="bg-surface/80 backdrop-blur-md flex justify-between items-center px-6 py-3 w-full sticky top-0 z-50">
+  <div class="flex items-center gap-6">
+    <button click.trigger="goBack()" class="flex items-center gap-2 text-on-surface-variant hover:text-on-surface transition-colors">
+      <span class="material-symbols-outlined">arrow_back</span>
+      <span class="text-xl font-medium tracking-tight text-on-surface">HivePress</span>
+    </button>
+    <div class="h-4 w-[1px] bg-outline-variant/30"></div>
+    <span class="text-sm font-medium text-on-surface-variant/40">${title || 'Untitled Post'}</span>
+  </div>
+  <div class="flex items-center gap-4">
+    <span class="text-xs text-on-surface-variant/40 font-mono">${wordCount} words</span>
+    <button click.trigger="saveDraft()" class="px-4 py-1.5 text-on-surface-variant hover:text-primary font-medium transition-colors text-sm">Save Draft</button>
+    <button click.trigger="publish()" class="px-5 py-1.5 btn-primary rounded-md font-medium text-sm hover:scale-[0.98] transition-transform">Publish</button>
+  </div>
+</header>
+
+<div class="flex h-[calc(100vh-56px)] overflow-hidden">
+  <!-- Left: Markdown Editor -->
+  <section class="flex-1 flex flex-col bg-surface-container-lowest relative">
+    <!-- Title Input -->
+    <div class="px-8 pt-8 pb-4">
+      <input type="text"
+             value.bind="title"
+             placeholder="Post title..."
+             class="w-full bg-transparent border-none outline-none text-3xl font-medium text-on-surface placeholder:text-on-surface-variant/30 font-serif" />
+    </div>
+
+    <!-- Toolbar -->
+    <div class="flex items-center gap-1 px-4 py-2 bg-surface border-b border-outline-variant/10 overflow-x-auto no-scrollbar">
+      <button click.trigger="insertMarkdown('bold')" class="p-1.5 hover:bg-surface-container rounded-md text-on-surface-variant/60 transition-colors material-symbols-outlined" title="Bold">format_bold</button>
+      <button click.trigger="insertMarkdown('italic')" class="p-1.5 hover:bg-surface-container rounded-md text-on-surface-variant/60 transition-colors material-symbols-outlined" title="Italic">format_italic</button>
+      <div class="w-px h-4 bg-outline-variant/30 mx-1"></div>
+      <button click.trigger="insertMarkdown('h1')" class="p-1.5 hover:bg-surface-container rounded-md text-on-surface-variant/60 transition-colors material-symbols-outlined" title="Heading 1">format_h1</button>
+      <button click.trigger="insertMarkdown('h2')" class="p-1.5 hover:bg-surface-container rounded-md text-on-surface-variant/60 transition-colors material-symbols-outlined" title="Heading 2">format_h2</button>
+      <button click.trigger="insertMarkdown('link')" class="p-1.5 hover:bg-surface-container rounded-md text-on-surface-variant/60 transition-colors material-symbols-outlined" title="Link">link</button>
+      <button click.trigger="insertMarkdown('image')" class="p-1.5 hover:bg-surface-container rounded-md text-on-surface-variant/60 transition-colors material-symbols-outlined" title="Image">image</button>
+      <div class="w-px h-4 bg-outline-variant/30 mx-1"></div>
+      <button click.trigger="insertMarkdown('code')" class="p-1.5 hover:bg-surface-container rounded-md text-on-surface-variant/60 transition-colors material-symbols-outlined" title="Code">code</button>
+      <button click.trigger="insertMarkdown('quote')" class="p-1.5 hover:bg-surface-container rounded-md text-on-surface-variant/60 transition-colors material-symbols-outlined" title="Quote">format_quote</button>
+      <button click.trigger="insertMarkdown('hr')" class="p-1.5 hover:bg-surface-container rounded-md text-on-surface-variant/60 transition-colors material-symbols-outlined" title="Rule">horizontal_rule</button>
+      <button click.trigger="insertMarkdown('table')" class="p-1.5 hover:bg-surface-container rounded-md text-on-surface-variant/60 transition-colors material-symbols-outlined" title="Table">table_chart</button>
+    </div>
+
+    <!-- Editor Area -->
+    <textarea value.bind="body"
+              placeholder="Write your post in Markdown..."
+              class="flex-1 p-8 font-mono text-[14px] leading-relaxed bg-surface-container-lowest text-on-surface resize-none outline-none border-none overflow-y-auto"></textarea>
+  </section>
+
+  <!-- Center: Live Preview -->
+  <section class="hidden lg:flex flex-1 flex-col bg-surface overflow-y-auto border-l border-outline-variant/10">
+    <div class="max-w-2xl mx-auto py-16 px-12 font-serif text-on-surface">
+      <span class="text-xs font-sans uppercase tracking-widest text-on-surface-variant/40 mb-4 block">PREVIEW MODE</span>
+      <div class="prose-narrative text-lg leading-relaxed text-on-surface-variant space-y-6"
+           innerhtml.bind="renderedPreview"></div>
+    </div>
+  </section>
+
+  <!-- Right: Editor Settings Panel -->
+  <aside class="w-80 bg-surface-container-low border-l border-outline-variant/10 overflow-y-auto no-scrollbar p-6 hidden xl:block">
+    <div class="mb-8">
+      <h2 class="font-serif text-2xl font-medium text-on-surface">Editor Settings</h2>
+      <p class="text-[0.75rem] font-medium text-on-surface-variant uppercase tracking-wider mt-1">Post Configuration</p>
+    </div>
+
+    <div class="space-y-8">
+      <!-- Community Selector -->
+      <div class="space-y-2">
+        <label class="text-[0.75rem] font-medium text-on-surface-variant uppercase tracking-widest">Community</label>
+        <div class="relative">
+          <button click.trigger="toggleCommunityDropdown()"
+                  class="w-full flex justify-between items-center bg-surface-container-lowest border border-outline-variant/20 rounded-md px-4 py-2.5 text-sm font-medium focus:ring-2 focus:ring-primary-container outline-none transition-all">
+            <span>${selectedCommunity || 'Select community...'}</span>
+            <span class="material-symbols-outlined text-on-surface-variant/40">${showCommunityDropdown ? 'expand_less' : 'expand_more'}</span>
+          </button>
+          <div if.bind="showCommunityDropdown"
+               class="absolute top-full left-0 right-0 mt-2 bg-surface-container-low border border-outline-variant/20 rounded-lg ambient-shadow z-50 overflow-hidden">
+            <div repeat.for="community of communities"
+                 click.trigger="selectCommunity(community)"
+                 class="flex items-center gap-3 px-3 py-2.5 hover:bg-surface-container cursor-pointer transition-colors">
+              <div class="w-6 h-6 rounded-full bg-primary-container flex items-center justify-center text-[10px] text-on-primary font-medium">${community.name.charAt(0)}</div>
+              <span class="text-sm font-medium">${community.name}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Featured Image -->
+      <div class="space-y-2">
+        <label class="text-[0.75rem] font-medium text-on-surface-variant uppercase tracking-widest">Featured Image</label>
+        <div class="group relative aspect-video w-full bg-surface-container-high rounded-lg overflow-hidden flex flex-col items-center justify-center border-2 border-dashed border-outline-variant/50 hover:border-primary-container/50 transition-colors cursor-pointer">
+          <div class="relative z-10 flex flex-col items-center">
+            <span class="material-symbols-outlined text-primary-container mb-2">add_photo_alternate</span>
+            <span class="text-xs font-medium text-on-surface">Add Header Image</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Post Summary -->
+      <div class="space-y-2">
+        <label class="text-[0.75rem] font-medium text-on-surface-variant uppercase tracking-widest">Post Summary</label>
+        <textarea value.bind="summary"
+                  placeholder="Write a short teaser for the feed..."
+                  class="w-full h-24 bg-surface-container-lowest border border-outline-variant/20 rounded-md px-4 py-3 text-sm focus:ring-2 focus:ring-primary-container outline-none resize-none transition-all"></textarea>
+      </div>
+
+      <!-- Tags -->
+      <div class="space-y-3">
+        <div class="flex justify-between items-center">
+          <label class="text-[0.75rem] font-medium text-on-surface-variant uppercase tracking-widest">Tags</label>
+        </div>
+        <div class="flex items-center gap-2 mb-2">
+          <input type="text"
+                 value.bind="newTag"
+                 keyup.trigger="$event.key === 'Enter' ? addTag() : null"
+                 placeholder="Add tag..."
+                 class="flex-1 px-3 py-1.5 bg-surface-container-lowest border border-outline-variant/20 rounded-md text-xs outline-none focus:ring-2 focus:ring-primary-container" />
+          <button click.trigger="addTag()" class="text-[0.75rem] font-medium text-primary hover:underline">Add</button>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <span repeat.for="tag of tags"
+                class="bg-surface-container-lowest px-3 py-1 rounded-full text-xs font-medium text-primary flex items-center gap-1.5 ambient-shadow">
+            ${tag}
+            <span click.trigger="removeTag($index)" class="material-symbols-outlined text-sm cursor-pointer opacity-50 hover:opacity-100">close</span>
+          </span>
+        </div>
+      </div>
+
+      <!-- Rewards & Beneficiaries -->
+      <div class="space-y-4 pt-4 border-t border-outline-variant/20">
+        <div class="space-y-2">
+          <label class="text-[0.75rem] font-medium text-on-surface-variant uppercase tracking-widest">Reward Distribution</label>
+          <div class="flex flex-col gap-2">
+            <label class="flex items-center gap-3 p-3 bg-surface-container-lowest rounded-md cursor-pointer border-2 border-transparent hover:border-primary-container/20 transition-all">
+              <input type="radio" name="reward" value="50/50" checked.bind="rewardType === '50/50'" class="text-primary-container focus:ring-primary-container" />
+              <span class="text-sm font-medium">50% HBD / 50% HP</span>
+            </label>
+            <label class="flex items-center gap-3 p-3 bg-surface-container-lowest/50 rounded-md cursor-pointer border-2 border-transparent hover:border-primary-container/20 transition-all">
+              <input type="radio" name="reward" value="100hp" checked.bind="rewardType === '100hp'" class="text-primary-container focus:ring-primary-container" />
+              <span class="text-sm font-medium">100% Hive Power</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Beneficiaries -->
+        <div class="space-y-2">
+          <div class="flex justify-between items-center">
+            <label class="text-[0.75rem] font-medium text-on-surface-variant uppercase tracking-widest">Beneficiaries</label>
+            <span class="material-symbols-outlined text-on-surface-variant/40 text-lg cursor-pointer">add_circle</span>
+          </div>
+          <div repeat.for="ben of beneficiaries"
+               class="bg-surface-container-lowest p-3 rounded-md flex justify-between items-center ambient-shadow">
+            <div class="flex items-center gap-2">
+              <div class="w-6 h-6 rounded-full bg-primary-fixed flex items-center justify-center text-[10px] font-medium text-primary">HP</div>
+              <span class="text-xs font-medium">${ben.account}</span>
+            </div>
+            <span class="text-xs font-mono text-tertiary">${ben.weight}%</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Schedule -->
+      <div class="space-y-2">
+        <label class="text-[0.75rem] font-medium text-on-surface-variant uppercase tracking-widest">Schedule Publication</label>
+        <div class="flex items-center gap-3 bg-surface-container-lowest p-3 rounded-md ambient-shadow cursor-pointer hover:bg-white transition-colors">
+          <span class="material-symbols-outlined text-on-surface-variant/40">calendar_today</span>
+          <span class="text-sm font-medium text-on-surface-variant/60">Publish Immediately</span>
+        </div>
+      </div>
+    </div>
+  </aside>
+</div>

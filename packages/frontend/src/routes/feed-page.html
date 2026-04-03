@@ -1,0 +1,78 @@
+<div class="flex">
+  <!-- Center Feed Content -->
+  <div class="flex-1 max-w-3xl mx-auto py-8 px-8">
+    <!-- Loading State -->
+    <div if.bind="isLoading" class="flex flex-col gap-8">
+      <hp-skeleton type="post-card" count="3"></hp-skeleton>
+    </div>
+
+    <!-- Posts Feed -->
+    <div if.bind="!isLoading" class="flex flex-col gap-8">
+      <hp-post-card repeat.for="post of posts"
+                    post.bind="post"></hp-post-card>
+
+      <!-- Empty State -->
+      <div if.bind="posts.length === 0" class="text-center py-20">
+        <span class="material-symbols-outlined text-5xl text-on-surface-variant/30 mb-4">library_books</span>
+        <h3 class="text-xl font-medium text-on-surface-variant/60 mb-2">No records found</h3>
+        <p class="text-sm text-on-surface-variant/40">The archive appears to be empty. Check back soon.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Right Sidebar -->
+  <aside class="w-[300px] h-screen sticky top-16 bg-surface-container-low p-8 space-y-10 overflow-y-auto no-scrollbar hidden xl:block">
+    <!-- Trending Tags -->
+    <section>
+      <header class="mb-6">
+        <h3 class="text-[11px] font-medium uppercase tracking-[0.05em] text-on-surface-variant/60">Trending Tags</h3>
+      </header>
+      <div class="flex flex-wrap gap-2">
+        <span repeat.for="tag of trendingTags"
+              class="px-3 py-1.5 bg-surface-container-high rounded text-xs font-medium text-on-surface-variant/80 hover:bg-surface-container-highest cursor-pointer transition-colors">
+          #${tag}
+        </span>
+      </div>
+    </section>
+
+    <!-- Top Communities -->
+    <section>
+      <header class="mb-6">
+        <h3 class="text-[11px] font-medium uppercase tracking-[0.05em] text-on-surface-variant/60">Top Communities</h3>
+      </header>
+      <div class="space-y-4">
+        <div repeat.for="community of topCommunities"
+             class="flex items-center gap-4 group cursor-pointer">
+          <div class="w-10 h-10 rounded-lg bg-surface-container-lowest ambient-shadow flex items-center justify-center">
+            <span class="material-symbols-outlined text-primary text-sm">groups</span>
+          </div>
+          <div class="flex-1">
+            <p class="text-sm font-medium group-hover:text-primary transition-colors">${community.name}</p>
+            <p class="text-[10px] text-on-surface-variant/40 uppercase tracking-widest">${community.subscribers} Subscribers</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Network Stats -->
+    <section class="bg-surface-container-highest/30 p-4 rounded-xl">
+      <header class="mb-4">
+        <h3 class="text-[11px] font-medium uppercase tracking-[0.05em] text-on-surface-variant/60">Network Status</h3>
+      </header>
+      <div class="space-y-3">
+        <div class="flex justify-between items-center">
+          <span class="text-[10px] uppercase text-on-surface-variant/60">Last Block</span>
+          <span class="text-xs font-mono font-medium text-primary">${networkStats.lastBlock}</span>
+        </div>
+        <div class="flex justify-between items-center">
+          <span class="text-[10px] uppercase text-on-surface-variant/60">Active Witnesses</span>
+          <span class="text-xs font-mono font-medium text-on-surface">${networkStats.activeWitnesses}</span>
+        </div>
+        <div class="flex justify-between items-center">
+          <span class="text-[10px] uppercase text-on-surface-variant/60">Hive Price</span>
+          <span class="text-xs font-mono font-medium text-tertiary">${networkStats.hivePrice}</span>
+        </div>
+      </div>
+    </section>
+  </aside>
+</div>
