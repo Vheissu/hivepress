@@ -12,6 +12,8 @@
     "clean": "rm -rf dist"
   },
   "dependencies": {
+    "@aurelia/kernel": "latest",
+    "@aurelia/metadata": "latest",
     "@aurelia/runtime-html": "latest",
     "aurelia": "latest",
     "@aurelia/router": "latest",

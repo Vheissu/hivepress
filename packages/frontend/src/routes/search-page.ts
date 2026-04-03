@@ -11,6 +11,14 @@ export interface SearchResult {
   created_at: string;
 }
 
+export function getSearchQueryFromLocation(
+  search: string,
+  fallback: string = '',
+): string {
+  const params = new URLSearchParams(search);
+  return (params.get('q') || fallback).trim();
+}
+
 export class SearchPage implements IRouteViewModel {
   private readonly router: IRouter = resolve(IRouter);
 
@@ -29,7 +37,8 @@ export class SearchPage implements IRouteViewModel {
   ];
 
   async loading(params: Params, next: RouteNode): Promise<void> {
-    this.query = (params.q as string) || '';
+    const fallback = typeof params.q === 'string' ? params.q : '';
+    this.query = getSearchQueryFromLocation(window.location.search, fallback);
     if (this.query) {
       await this.search();
     }

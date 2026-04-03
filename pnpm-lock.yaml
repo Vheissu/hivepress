@@ -75,6 +75,12 @@ importers:
 
   packages/frontend:
     dependencies:
+      '@aurelia/kernel':
+        specifier: latest
+        version: 2.0.0-rc.1
+      '@aurelia/metadata':
+        specifier: latest
+        version: 2.0.0-rc.1
       '@aurelia/router':
         specifier: latest
         version: 2.0.0-rc.1
